@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDT: vista previa del diseño</title>
+<style>
+  :root{--porcelain:#F1F4F7;--paper:#FFFFFF;--ink:#13233A;--slate:#5B6B80;--hair:#D9E1E9;--artery:#C62839;--vein:#2F5FD0;--surgical:#0E8070;--iodine:#B7791F}
+  *{box-sizing:border-box}
+  body{margin:0;background:#cfd8e2;font-family:Roboto,"Noto Sans",system-ui,sans-serif;color:var(--ink);display:flex;gap:28px;justify-content:center;padding:28px;flex-wrap:wrap}
+  .phone{width:390px;height:844px;background:var(--porcelain);border-radius:34px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #0d1726, 0 18px 40px rgba(13,23,38,.35)}
+  .scroll{position:absolute;inset:0 0 72px 0;overflow:hidden;padding:44px 18px 0}
+  h1,h2{font-family:"Noto Serif",Georgia,serif;font-weight:600;margin:0}
+  h1{font-size:23px;line-height:29px}
+  h2{font-size:19px;margin:22px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+  h2 small{font-family:Roboto,sans-serif;font-weight:400;font-size:12px;color:var(--slate)}
+  .sub{font-size:14px;color:var(--slate);margin:2px 0 12px}
+  .cap{font-size:12px;color:var(--slate);margin:6px 0 14px;line-height:17px}
+  canvas{width:100%;height:132px;display:block;border-radius:14px;border:1px solid var(--hair);background:#fff}
+  .btn{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+  .btn.out{border:1px solid var(--hair);color:var(--ink);background:transparent}
+  .btn.fill{background:var(--ink);color:#fff}
+  .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .fig b{display:block;font-family:"Noto Serif",Georgia,serif;font-size:30px;font-weight:600}
+  .fig span{font-size:12px;color:var(--slate);line-height:15px;display:block}
+  .sheet{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:4px 16px;display:flex;flex-direction:column}
+  .sheet.edge{border-left:4px solid var(--iodine);padding:12px 16px}
+  .line{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hair)}
+  .line:first-child{border-top:0}
+  .ico{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .t{flex:1;min-width:0}
+  .t b{font-size:14px;display:block}
+  .t span{font-size:12px;color:var(--slate);display:block;line-height:16px}
+  .ring{width:40px;height:40px;flex:none}
+  nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--hair)}
+  nav div{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--slate);gap:3px}
+  nav i{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+  nav .on{color:var(--ink);font-weight:600} nav .on i{background:var(--ink);color:#fff}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tag{border:1px solid;border-radius:99px;padding:3px 8px;font-size:11.5px;font-weight:500;display:flex;align-items:center;gap:5px}
+  .tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .tag span{color:var(--ink)}
+  .head{display:flex;align-items:center;gap:14px;margin-top:4px}
+  .lvl{font-weight:600;font-size:16px}
+  .kv{display:flex;padding:3px 0;font-size:14px}.kv span{width:112px;font-size:12px;color:var(--slate);padding-top:2px}
+  .mono{font-family:"Roboto Mono",ui-monospace,monospace;font-size:12.5px}
+  .back{font-size:20px;margin-right:6px}
+  .lab{font-size:12px;font-weight:500;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ======================= INICIO ======================= -->
+<div class="phone">
+  <div class="scroll">
+    <h1>Fitness Data Tracker</h1>
+    <div class="sub">Capturando. Cada envío pasa por aquí antes de salir a Internet.</div>
+    <canvas id="ecg" width="708" height="264"></canvas>
+    <div class="cap">Últimos 2 minutos. Rojo: datos personales sin cifrar. Ámbar: dentro de HTTPS. Verde: bloqueado antes de salir.</div>
+    <div class="btn out">Detener captura</div>
+    <div class="cap" style="margin-top:8px">Vigilando todas las apps. HTTPS: solo dominio y volumen.</div>
+    <div class="figs">
+      <div class="fig"><b>214</b><span>conexiones</span></div>
+      <div class="fig"><b style="color:var(--artery)">9</b><span>sin cifrar</span></div>
+      <div class="fig"><b style="color:var(--iodine)">7</b><span>con datos personales</span></div>
+      <div class="fig"><b style="color:var(--surgical)">2</b><span>bloqueadas</span></div>
+    </div>
+    <h2>Qué apps te exponen más</h2>
+    <div class="sheet">
+      <div class="line"><div class="ico" style="background:#1d9bd1">P</div><div class="t"><b>PICOOC</b><span>Envía sin cifrar: cuerpo y salud, contacto, tus datos</span></div><svg class="ring" data-s="92" data-c="#C62839"></svg></div>
+      <div class="line"><div class="ico" style="background:#e9553c">V</div><div class="t"><b>VeryFitPro</b><span>Envía sin cifrar: credenciales</span></div><svg class="ring" data-s="78" data-c="#C62839"></svg></div>
+      <div class="line"><div class="ico" style="background:#3c4a5c">Z</div><div class="t"><b>Zepp Life</b><span>Datos personales solo por HTTPS</span></div><svg class="ring" data-s="18" data-c="#0E8070"></svg></div>
+    </div>
+  </div>
+  <nav><div class="on"><i>⌂</i>Inicio</div><div><i>♥</i>Apps</div><div><i>≡</i>Tráfico</div><div><i>⚠</i>Hallazgos</div><div><i>⚙</i>Ajustes</div></nav>
+</div>
+
+<!-- ======================= FICHA ======================= -->
+<div class="phone">
+  <div class="scroll">
+    <h1><span class="back">←</span>PICOOC</h1>
+    <div class="sub" style="margin-left:26px">com.picooc.international</div>
+    <div class="head">
+      <div class="ico" style="background:#1d9bd1;width:56px;height:56px;border-radius:16px;font-size:22px">P</div>
+      <div class="t"><div class="lvl" style="color:var(--artery)">Riesgo alto</div><span style="font-size:14px;line-height:20px">Envía sin cifrar: cuerpo y salud, contacto, tus datos</span></div>
+      <svg class="ring" style="width:60px;height:60px" data-s="92" data-c="#C62839"></svg>
+    </div>
+    <div class="lab" style="color:var(--artery)">Sin cifrar</div>
+    <div class="tags">
+      <div class="tag" style="color:#C62839;border-color:#C6283959"><span>Cuerpo y salud</span></div>
+      <div class="tag" style="color:#2F5FD0;border-color:#2F5FD059"><span>Contacto</span></div>
+      <div class="tag" style="color:#8E1B3A;border-color:#8E1B3A59"><span>Tus datos</span></div>
+    </div>
+    <h2>Antecedentes publicados</h2>
+    <div class="sheet edge" style="border-left-color:var(--artery)">
+      <b style="font-size:14px">PICOOC (báscula inteligente)</b>
+      <span style="font-size:14px;line-height:21px">Caso a verificar: se ha observado que envía datos por HTTP sin cifrar.</span>
+    </div>
+    <h2>Esta sesión</h2>
+    <div class="sheet" style="padding:12px 16px">
+      <div class="kv"><span>Conexiones</span>23</div>
+      <div class="kv"><span>Sin cifrar</span><b style="color:var(--artery);font-weight:400">9</b></div>
+      <div class="kv"><span>Datos personales</span><b style="color:var(--artery);font-weight:400">14, de ellos 11 sin cifrar</b></div>
+      <div class="kv"><span>Enviado</span>48.2 KB</div>
+    </div>
+    <h2>Peticiones <small>12</small></h2>
+    <div class="sheet">
+      <div class="line" style="align-items:flex-start"><div class="t"><b>api.picooc.com <small style="float:right;font-weight:400;color:var(--slate);font-size:12px">14:02:11</small></b>
+        <span class="mono" style="color:var(--ink)">POST api.picooc.com/v1/body/upload</span>
+        <div class="tags"><div class="tag" style="color:#C62839;border-color:#C6283959"><span>HTTP sin cifrar</span></div><div class="tag" style="color:#C62839;border-color:#C6283959"><span>Cuerpo y salud</span></div></div></div></div>
+    </div>
+  </div>
+  <nav><div><i>⌂</i>Inicio</div><div class="on"><i>♥</i>Apps</div><div><i>≡</i>Tráfico</div><div><i>⚠</i>Hallazgos</div><div><i>⚙</i>Ajustes</div></nav>
+</div>
+
+<script>
+// Anillos de riesgo
+document.querySelectorAll('svg.ring').forEach(s=>{
+  const sc=+s.dataset.s, c=s.dataset.c, r=17, L=2*Math.PI*r;
+  s.setAttribute('viewBox','0 0 40 40');
+  s.innerHTML=`<circle cx="20" cy="20" r="${r}" fill="none" stroke="#D9E1E9" stroke-width="4.4"/>
+  <circle cx="20" cy="20" r="${r}" fill="none" stroke="${c}" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="${L*sc/100} ${L}" transform="rotate(-90 20 20)"/>
+  <text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="600" fill="${c}" font-family="Roboto,sans-serif">${sc}</text>`;
+});
+// Trazo ECG (misma lógica que LeakTrace en Compose)
+const cv=document.getElementById('ecg'), g=cv.getContext('2d'), W=cv.width, H=cv.height, mid=H*0.62, win=120000;
+const t0=Date.now();
+const ev=[[8000,'#C62839',.95],[23000,'#B7791F',.6],[41000,'#C62839',.8],[44000,'#C62839',.7],[70000,'#0E8070',.75],[98000,'#C62839',.9]];
+function draw(){
+  const now=Date.now(); g.clearRect(0,0,W,H);
+  const m=24; for(let x=0,i=0;x<W;x+=m,i++){g.strokeStyle=i%5?'#F8EBEC':'#F2D7DA';g.lineWidth=2;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(let y=0,i=0;y<H;y+=m,i++){g.strokeStyle=i%5?'#F8EBEC':'#F2D7DA';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.strokeStyle='rgba(19,35,58,.55)';g.lineWidth=3.2;g.lineJoin='round';g.beginPath();
+  for(let px=0;px<=W;px+=3){const ta=now-(W-px)/W*win;const ph=(ta%1100)/1100;
+    const dy=-14*Math.exp(-Math.pow((ph-.18)*38,2))+6*Math.exp(-Math.pow((ph-.26)*40,2));
+    px?g.lineTo(px,mid+dy):g.moveTo(px,mid+dy)} g.stroke();
+  ev.forEach(([age,c,s])=>{const a=age+(now-t0); if(a>win)return; const x=W-a/win*W, p=H*(.30+.38*s);
+    g.strokeStyle=c;g.lineWidth=4.4;g.lineCap='round';g.beginPath();g.moveTo(x-18,mid);g.lineTo(x-8,mid+12);g.lineTo(x,mid-p);g.lineTo(x+10,mid+24);g.lineTo(x+20,mid);g.stroke();
+    g.fillStyle=c;g.beginPath();g.arc(x,mid-p,6,0,7);g.fill()});
+  g.fillStyle='#13233A';g.beginPath();g.arc(W-4,mid,6,0,7);g.fill();
+  requestAnimationFrame(draw)}
+draw();
+</script>
+</body>
+</html>

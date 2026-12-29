@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FDT no permite HTTP sin cifrar salvo hacia httpbin.org, que usa la autoprueba de Ajustes. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">httpbin.org</domain>
+    </domain-config>
+</network-security-config>

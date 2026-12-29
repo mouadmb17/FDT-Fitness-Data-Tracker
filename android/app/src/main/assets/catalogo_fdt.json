@@ -1,0 +1,749 @@
+[
+  {
+    "title": "VeryFitPro (pulsera/reloj IDO)",
+    "packages": [
+      "com.veryfit2hr.second"
+    ],
+    "labelHints": [
+      "veryfit"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Toda la API del backend va por HTTP plano, incluidos login (usuario y hash de contraseña), registro y cambio de contraseña. Probado en la versión 3.2.8.",
+    "year": 2021,
+    "status": "Sin corregir",
+    "source": "CVE-2021-32612 / Trovent TRSA-2105-01",
+    "url": "https://seclists.org/fulldisclosure/2021/Jun/45"
+  },
+  {
+    "title": "RENPHO (báscula inteligente, iOS)",
+    "packages": [],
+    "labelHints": [
+      "renpho"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "La app iOS 3.0.0 envía JSON sin cifrar ni comprobación de integridad, con las credenciales al iniciar sesión y datos del perfil como la fecha de nacimiento.",
+    "year": 2019,
+    "status": "Desconocido",
+    "source": "CVE-2019-14808",
+    "url": "https://cveawg.mitre.org/api/cve/CVE-2019-14808"
+  },
+  {
+    "title": "Mi Fit / Zepp Life (pulsera Mi Band)",
+    "packages": [
+      "com.xiaomi.hm.health"
+    ],
+    "labelHints": [
+      "mi fit",
+      "zepp life"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "En las versiones hasta la 4.0.10, la comprobación de actualizaciones va sin cifrar y se puede manipular. En 2016, AV-TEST también vio HTTP hacia dominios de terceros.",
+    "year": 2019,
+    "status": "Corregido en 4.0.11",
+    "source": "CVE-2019-19463 / info-sec.ca",
+    "url": "https://seclists.org/fulldisclosure/2019/Nov/24"
+  },
+  {
+    "title": "VitaFit (báscula inteligente)",
+    "packages": [
+      "com.vt.vitafit"
+    ],
+    "labelHints": [
+      "vitafit"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones anteriores a la 2.8.1.0 confían en cualquier certificado TLS, así que el login, la sincronización de salud y el almacenamiento son interceptables (CVE-2026-54372). Además permiten HTTP por falta de Network Security Config (CVE-2026-54373).",
+    "year": 2026,
+    "status": "Corregido en 2.8.1.0",
+    "source": "CVE-2026-54372 / CVE-2026-54373 / VulnCheck",
+    "url": "https://raw.githubusercontent.com/je-lv/vitafit-security-research/main/README.md"
+  },
+  {
+    "title": "Dario (glucómetro USB-C)",
+    "packages": [],
+    "labelHints": [
+      "dario"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "La app Android 5.8.7.0.36 y anteriores transmite datos sensibles a la infraestructura cloud sin cifrado en tránsito. CISA no indica endpoint ni versión corregida.",
+    "year": 2025,
+    "status": "Corregido",
+    "source": "CVE-2025-24849 / CISA ICSMA-25-058-01",
+    "url": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-25-058-01"
+  },
+  {
+    "title": "Planet Fitness Workouts (gimnasio)",
+    "packages": [],
+    "labelHints": [
+      "planet fitness"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones anteriores a la 9.8.12 (iOS y Android) no validan bien los certificados TLS, lo que expone el token bearer, PII, datos bancarios parciales, altura, peso e historial de visitas.",
+    "year": 2024,
+    "status": "Corregido en 9.8.12",
+    "source": "CVE-2024-43201 / dontvacuum.me",
+    "url": "https://dontvacuum.me/bugs/pf/"
+  },
+  {
+    "title": "MatchPoint (gestión de clubes deportivos)",
+    "packages": [],
+    "labelHints": [
+      "matchpoint"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "La app Android acepta cualquier certificado TLS, valida el host de forma permisiva y además permite HTTP, con lo que expone credenciales y datos personales. Afecta a las versiones anteriores a la última.",
+    "year": 2026,
+    "status": "Corregido",
+    "source": "CVE-2026-111494 / INCIBE-2026-841",
+    "url": "https://www.incibe.es/en/incibe-cert/notices/aviso/multiple-vulnerabilities-tpc-softwares-matchpoint"
+  },
+  {
+    "title": "HeyCyan (gafas inteligentes, no es app de salud)",
+    "packages": [],
+    "labelHints": [
+      "heycyan"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "La versión 1.0.103 permite tráfico en claro en su Network Security Configuration. El fabricante no respondió.",
+    "year": 2026,
+    "status": "Sin corregir",
+    "source": "CVE-2026-116105",
+    "url": "https://app.opencve.io/cve/CVE-2026-116105"
+  },
+  {
+    "title": "Smart Scale de VTrump (báscula AEG PW 5653 BT)",
+    "packages": [],
+    "labelHints": [
+      "vscale",
+      "vtrump"
+    ],
+    "kind": "TERCEROS_HTTP",
+    "detail": "Enviaba por HTTP a SDK de analítica chinos (gather.lotuseed.com, Umeng) el IMEI, el MAC, la marca, la versión del kernel y el SSID WiFi. Tras el aviso se añadió cifrado, pero se siguen enviando los mismos datos.",
+    "year": 2019,
+    "status": "Corregido",
+    "source": "Checkmarx",
+    "url": "https://checkmarx.com/blog/smart-scale-privacy-issues-iot.md"
+  },
+  {
+    "title": "Garmin Connect (pulseras Garmin)",
+    "packages": [
+      "com.garmin.android.apps.connectmobile"
+    ],
+    "labelHints": [
+      "garmin connect"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "En la versión 2.13.2.1, los registros de actividad, los resúmenes diarios y los cambios de privacidad iban por HTTP con el user ID (solo el login usaba HTTPS). En 2018, el firmware de vívofit 3 se descargaba por HTTP.",
+    "year": 2016,
+    "status": "Corregido",
+    "source": "Citizen Lab / Open Effect",
+    "url": "https://openeffect.ca/reports/Every_Step_You_Fake.pdf"
+  },
+  {
+    "title": "Withings Health Mate (pulsera, tensiómetro, báscula)",
+    "packages": [
+      "com.withings.wiscale2"
+    ],
+    "labelHints": [
+      "health mate",
+      "withings"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "En la versión 2.09.00 para Android, la función 'Share my dashboard' enviaba el session ID y el user ID por HTTP. En 2017, la app iOS filtraba lecturas de tensión ('blood_pressure') en paquetes HTTP.",
+    "year": 2016,
+    "status": "Corregido",
+    "source": "Citizen Lab / Open Effect",
+    "url": "https://openeffect.ca/reports/Every_Step_You_Fake.pdf"
+  },
+  {
+    "title": "Bellabeat LEAF (tracker)",
+    "packages": [],
+    "labelHints": [
+      "bellabeat"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "En la versión 1.7.0, la página de restablecimiento de contraseña se servía por HTTP, así que se podía alterar su JS para capturar la nueva contraseña.",
+    "year": 2016,
+    "status": "Corregido",
+    "source": "Citizen Lab / Open Effect",
+    "url": "https://openeffect.ca/reports/Every_Step_You_Fake.pdf"
+  },
+  {
+    "title": "Crane Sports Connect (báscula y pulsera Aldi)",
+    "packages": [],
+    "labelHints": [
+      "crane sports"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "La app no usaba SSL: la actividad y los datos personales se podían interceptar, y la frecuencia cardiaca y el peso se podían modificar. En junio de 2015 se añadió SSL con pinning.",
+    "year": 2015,
+    "status": "Corregido",
+    "source": "Pen Test Partners",
+    "url": "https://pentestpartners.com/security-blog/why-youre-better-off-buying-expensive-smart-scales"
+  },
+  {
+    "title": "Leap Manager (pulsera Acer Liquid Leap)",
+    "packages": [],
+    "labelHints": [
+      "leap manager"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Parte de los datos de seguimiento se enviaba por HTTP y algunas estadísticas se recibían sin cifrar.",
+    "year": 2015,
+    "status": "Desconocido",
+    "source": "AV-TEST 2015",
+    "url": "https://WWW.AV-Test.org/fileadmin/pdf/publications/avtest_2015-06_fitness_tracker_english-1.pdf"
+  },
+  {
+    "title": "Huawei Wear (pulseras Huawei)",
+    "packages": [],
+    "labelHints": [
+      "huawei wear"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones anteriores a la 15.0.0.307 cargaban páginas web con certificados SSL inválidos. En 2015, AV-TEST vio además las comprobaciones de actualización en texto plano (TalkBand B1).",
+    "year": 2016,
+    "status": "Corregido en 15.0.0.307",
+    "source": "CVE-2016-3677 / Huawei PSIRT",
+    "url": "https://www.huawei.com/en/psirt/security-advisories/2016/huawei-sa-20160419-01-wear-en"
+  },
+  {
+    "title": "App de Mobile Action Q-Band (pulsera)",
+    "packages": [],
+    "labelHints": [
+      "q-band"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Comprobaba el firmware por HTTP y su tráfico era legible con un MITM. Los datos del usuario se podían modificar sin autenticación.",
+    "year": 2016,
+    "status": "Desconocido",
+    "source": "AV-TEST 2016",
+    "url": "https://WWW.AV-Test.org/fileadmin/pdf/publications/avtest_2016-07_fitness_tracker_english.pdf"
+  },
+  {
+    "title": "App de Striiv Fusion (pulsera)",
+    "packages": [],
+    "labelHints": [
+      "striiv"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Algunas conexiones 'poco críticas' iban por HTTP y el tráfico era legible con un MITM.",
+    "year": 2016,
+    "status": "Desconocido",
+    "source": "AV-TEST 2016",
+    "url": "https://WWW.AV-Test.org/fileadmin/pdf/publications/avtest_2016-07_fitness_tracker_english.pdf"
+  },
+  {
+    "title": "App de Lenovo HW01 (pulsera)",
+    "packages": [],
+    "labelHints": [
+      "hw01"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "El registro y el inicio de sesión iban sin cifrar y eran vulnerables a MITM. Además, las credenciales quedaban en claro en la caché.",
+    "year": 2018,
+    "status": "Desconocido",
+    "source": "AV-TEST 2018",
+    "url": "https://av-test.org/en/news/fitness-trackers-13-wearables-in-a-security-test/"
+  },
+  {
+    "title": "iCare Health Monitor (monitor de salud)",
+    "packages": [],
+    "labelHints": [
+      "icare health"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Enviaba datos de salud, usuarios y contraseñas sin ninguna protección de transporte.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "Müthing et al. 2017 (JMIR)",
+    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5666225/"
+  },
+  {
+    "title": "Pregnancy+ (embarazo, Android)",
+    "packages": [],
+    "labelHints": [
+      "pregnancy+"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "La versión de Android no usaba seguridad de transporte; el contenido de la semana de embarazo llegaba por HTTP plano.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "Müthing et al. 2017 (JMIR)",
+    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5666225/"
+  },
+  {
+    "title": "Apotheke vor Ort (farmacia, Android)",
+    "packages": [],
+    "labelHints": [
+      "apotheke vor ort"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Aceptaba cualquier certificado, incluso inválidos, aunque transmitía recetas.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "Müthing et al. 2017 (JMIR)",
+    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5666225/"
+  },
+  {
+    "title": "babylon health (telemedicina, iOS)",
+    "packages": [],
+    "labelHints": [
+      "babylon"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "La app iOS falló la prueba de validación de certificado en un dominio; la de Android la superó.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "Müthing et al. 2017 (JMIR)",
+    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5666225/"
+  },
+  {
+    "title": "MocaCare (tensiómetro MocaCuff)",
+    "packages": [],
+    "labelHints": [
+      "mocacare"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "El login web usaba HTTP plano, con las credenciales en claro, y el tráfico de la app se interceptó mediante SSL stripping. La fuente es un TFG no revisado por pares.",
+    "year": 2021,
+    "status": "Desconocido",
+    "source": "Murphy, U. Edinburgh 2021",
+    "url": "https://project-archive.inf.ed.ac.uk/ug4/20212511/ug4_proj.pdf"
+  },
+  {
+    "title": "Calculate by QxMD (calculadora clínica)",
+    "packages": [],
+    "labelHints": [
+      "qxmd"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "En el registro enviaba sin cifrar el nombre, el email, la ubicación, el código postal y la ciudad del médico.",
+    "year": 2013,
+    "status": "Corregido",
+    "source": "Appthority / DataBreaches.net",
+    "url": "https://databreaches.net/2013/10/30/app-for-doctors-sends-unencrypted-data"
+  },
+  {
+    "title": "MY2022 (JJ. OO. Beijing con declaración de salud)",
+    "packages": [],
+    "labelHints": [
+      "my2022"
+    ],
+    "kind": "HTTP_EN_CLARO",
+    "detail": "Enviaba sin cifrar a tmail.beijing2022.cn:8099 los metadatos de los mensajes (nombres del emisor y del receptor, IDs de cuenta). La versión iOS 2.0.5 seguía sin corregir.",
+    "year": 2022,
+    "status": "Sin corregir",
+    "source": "Citizen Lab",
+    "url": "https://citizenlab.ca/?p=75949"
+  },
+  {
+    "title": "HiVivo / VivoWatch (smartwatch ASUS)",
+    "packages": [],
+    "labelHints": [
+      "hivivo",
+      "vivowatch"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones anteriores a la 5.6.27 no validan el certificado SSL del servidor.",
+    "year": 2017,
+    "status": "Corregido en 5.6.27",
+    "source": "CVE-2017-17944",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2017-17944"
+  },
+  {
+    "title": "Vivobaby (app de bebé ASUS)",
+    "packages": [],
+    "labelHints": [
+      "vivobaby"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones anteriores a la 1.1.09 no validan el certificado SSL del servidor.",
+    "year": 2017,
+    "status": "Corregido en 1.1.09",
+    "source": "CVE-2017-17944",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2017-17944"
+  },
+  {
+    "title": "Diabetes in Check (diabetes, iOS)",
+    "packages": [],
+    "labelHints": [
+      "diabetes in check"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "La versión 3.4.2 para iOS no valida los certificados X.509 del servidor.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "CVE-2017-5906",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=glucose"
+  },
+  {
+    "title": "Zipongo Healthy Recipes (dieta, iOS)",
+    "packages": [],
+    "labelHints": [
+      "zipongo"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones de iOS hasta la 6.2 no validan los certificados X.509 del servidor.",
+    "year": 2017,
+    "status": "Corregido en 6.3",
+    "source": "CVE-2017-8940",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "ShopWell Healthy Diet (dieta, iOS)",
+    "packages": [],
+    "labelHints": [
+      "shopwell"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "Las versiones de iOS 5.3.7 a 5.4.2 no validan los certificados X.509 del servidor.",
+    "year": 2017,
+    "status": "Desconocido",
+    "source": "CVE-2017-8942",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Runtastic Running & Fitness (running GPS)",
+    "packages": [
+      "com.runtastic.android"
+    ],
+    "labelHints": [
+      "runtastic running"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 5.1.2, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5684 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Heart Rate (frecuencia cardiaca)",
+    "packages": [
+      "com.runtastic.android.heartrate.lite"
+    ],
+    "labelHints": [
+      "runtastic heart rate"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.3, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5685 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Me (tracker de actividad)",
+    "packages": [
+      "com.runtastic.android.me.lite"
+    ],
+    "labelHints": [
+      "runtastic me"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.0.2, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5686 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Mountain Bike (ciclismo)",
+    "packages": [
+      "com.runtastic.android.mountainbike.lite"
+    ],
+    "labelHints": [
+      "runtastic mountain bike"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.0.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5687 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Pedometer (podómetro)",
+    "packages": [
+      "com.runtastic.android.pedometer.lite"
+    ],
+    "labelHints": [
+      "runtastic pedometer"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.5, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5688 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Road Bike (ciclismo)",
+    "packages": [
+      "com.runtastic.android.roadbike.lite"
+    ],
+    "labelHints": [
+      "runtastic road bike"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.0.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5689 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "Runtastic Timer (entrenamiento)",
+    "packages": [
+      "com.runtastic.android.timer"
+    ],
+    "labelHints": [
+      "runtastic timer"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.0.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5690 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Runtastic"
+  },
+  {
+    "title": "LIFE TIME FITNESS (gimnasio)",
+    "packages": [
+      "com.lifetimefitness.ltfmobile"
+    ],
+    "labelHints": [
+      "life time fitness"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.9, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7026 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20fitness"
+  },
+  {
+    "title": "One You Fitness (gimnasio)",
+    "packages": [
+      "com.app_oneyou.layout"
+    ],
+    "labelHints": [
+      "one you fitness"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.399, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7313 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20fitness"
+  },
+  {
+    "title": "Semper Invicta Fitness (fitness)",
+    "packages": [
+      "com.semper.invicta.fitness"
+    ],
+    "labelHints": [
+      "semper invicta"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7764 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20fitness"
+  },
+  {
+    "title": "8 Minutes Abs Workout (entrenamiento)",
+    "packages": [
+      "net.p4p.absen"
+    ],
+    "labelHints": [
+      "8 minutes abs"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.0.9, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5794 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20workout"
+  },
+  {
+    "title": "Chest Workout (entrenamiento)",
+    "packages": [
+      "net.p4p.chest"
+    ],
+    "labelHints": [
+      "chest workout"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.0.8, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5796 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20workout"
+  },
+  {
+    "title": "Anywhere Anytime Yoga Workout (yoga)",
+    "packages": [
+      "com.bayart.yoga"
+    ],
+    "labelHints": [
+      "anywhere anytime yoga"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.0, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-6768 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20yoga"
+  },
+  {
+    "title": "iTriage Health (triaje médico)",
+    "packages": [
+      "com.healthagen.iTriage"
+    ],
+    "labelHints": [
+      "itriage"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 5.29, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-6717 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Health Advocate SmartHelp (asistencia sanitaria)",
+    "packages": [
+      "com.healthadvocate.ui"
+    ],
+    "labelHints": [
+      "health advocate"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 3.6, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7562 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Liver Health - Hepatitis C (salud pública NYC)",
+    "packages": [
+      "gov.nyc.dohmh.HepC"
+    ],
+    "labelHints": [
+      "liver health"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.0.0, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7335 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Health assistance service (salud)",
+    "packages": [
+      "net.nttcloud.ft.karada"
+    ],
+    "labelHints": [
+      "health assistance service"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 2.4.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7760 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "healthylifestyle (estilo de vida)",
+    "packages": [
+      "com.alek.healthylifestyle"
+    ],
+    "labelHints": [
+      "healthylifestyle"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.2.2, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-5969 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Healthy Lunch Diet Recipes (dieta)",
+    "packages": [
+      "com.best.lunchdietrecipes"
+    ],
+    "labelHints": [
+      "healthy lunch diet"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 3.6.1, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7476 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20health"
+  },
+  {
+    "title": "Diabetes Forum (foro de diabetes)",
+    "packages": [
+      "com.tapatalk.diabetescoukdiabetesforum"
+    ],
+    "labelHints": [
+      "diabetes forum"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 3.9.30, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-7020 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20diabetes"
+  },
+  {
+    "title": "MedQuiz: Medical Chat and MCQs (educación médica)",
+    "packages": [
+      "com.pdevsmedd.med"
+    ],
+    "labelHints": [
+      "medquiz"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.5, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-6713 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20medical"
+  },
+  {
+    "title": "Pregnancy Tips (embarazo)",
+    "packages": [
+      "com.rareartifact.tipsforpregnant71C80129"
+    ],
+    "labelHints": [
+      "pregnancy tips"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL en la versión 1.0, de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-6986 / CERT/CC",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=X.509%20certificates%20pregnancy"
+  },
+  {
+    "title": "Well-Being Connect (bienestar)",
+    "packages": [],
+    "labelHints": [
+      "well-being connect"
+    ],
+    "kind": "TLS_DEBIL",
+    "detail": "No verifica los certificados X.509 de los servidores SSL (versión no indicada), de modo que un MITM puede leer y modificar el tráfico de la app.",
+    "year": 2014,
+    "status": "Desconocido",
+    "source": "CVE-2014-6739 / CERT/CC",
+    "url": "https://cvefeed.io/vuln/detail/CVE-2014-6739"
+  }
+]
