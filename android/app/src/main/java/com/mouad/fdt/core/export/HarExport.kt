@@ -10,8 +10,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * Exporta las peticiones capturadas como HAR 1.2. Se puede abrir con el index.html del repo,
- * con las DevTools de Chrome o con cualquier visor HAR. Los hallazgos van en "_fdt".
+ * Exporta las peticiones capturadas como HAR 1.2. Se puede abrir con las DevTools de Chrome
+ * o con cualquier visor HAR. Los hallazgos van en "_fdt".
  */
 object HarExport {
     fun toHar(

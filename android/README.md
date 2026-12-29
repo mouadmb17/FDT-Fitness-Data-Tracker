@@ -13,7 +13,7 @@ se le aplican tus reglas y **solo después** se reenvía al servidor real.
   está en el almacén del **sistema** (emulador con root), también ves el contenido.
 - **Bloqueo antes de que salga**: por app o dominio; o "solo si lleva datos personales". La app
   recibe un `403` local y el servidor nunca ve la petición.
-- Exporta la sesión a **HAR** (se abre con el `index.html` del repo o con las DevTools de Chrome).
+- Exporta la sesión a **HAR** (se abre con las DevTools de Chrome o con cualquier visor HAR).
 
 ---
 

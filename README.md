@@ -1,17 +1,10 @@
 # FDT – Fitness Data Tracker
 
-Herramienta para ver qué datos personales envían las apps de salud y fitness, y bloquearlos antes de que salgan del móvil.
+App Android que muestra qué datos personales envían las apps de salud y fitness, y los bloquea antes de que salgan del móvil.
 
-| Carpeta | Qué es |
-|---|---|
-| [`android/`](android/) | App Android (Kotlin, Jetpack Compose). Funciona como una VPN local: atribuye cada conexión a su app, lee las peticiones HTTP sin cifrar, detecta datos personales y puede bloquearlas. Instrucciones en [`android/README.md`](android/README.md). |
-| `index.html` | Visor web de capturas HAR. Abre las sesiones que exporta la app, o cualquier HAR con `log.entries`. |
+Funciona como una VPN local: atribuye cada conexión a su app, lee las peticiones HTTP sin cifrar, detecta datos personales y puede bloquear la petición antes de reenviarla. Está escrita en Kotlin con Jetpack Compose.
 
-## Visor HAR (`index.html`)
-
-Ábrelo en un navegador; no necesita instalación. Permite buscar, filtrar por transporte y ver el detalle de cada petición. Detecta por heurística nombres de campos con datos personales en parámetros de consulta, formularios y cuerpos JSON. Los valores están ocultos por defecto.
-
-Límites: no captura tráfico por sí mismo ni importa PCAP. Un HAR puede contener HTTPS ya descifrado, así que ver una petición en el visor no significa que viajara en claro. Las coincidencias requieren revisión humana. Todo se procesa en local, sin llamadas de red.
+El código está en [`android/`](android/). Las instrucciones para compilarla y probarla en el emulador están en [`android/README.md`](android/README.md).
 
 ## Uso responsable
 

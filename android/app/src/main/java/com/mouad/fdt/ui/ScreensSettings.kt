@@ -196,7 +196,7 @@ fun SettingsScreen(vm: MainViewModel, running: Boolean) {
         item { SectionHeading("Exportar y borrar") }
         item {
             Sheet {
-                Text("El archivo HAR se abre con el index.html del repositorio, con las herramientas de desarrollo de Chrome o con cualquier visor HAR.",
+                Text("El archivo HAR se abre con las herramientas de desarrollo de Chrome o con cualquier visor HAR.",
                     style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryButton("HAR sin valores") { vm.exportHar(false) { context.startActivity(it) } }
