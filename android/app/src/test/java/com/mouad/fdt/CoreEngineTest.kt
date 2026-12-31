@@ -293,7 +293,7 @@ fun testBlocking() {
     val blocked = readResponses(c, 1)
     Thread.sleep(300)
     check(ok.single().contains("200"), "petición sin datos personales pasa")
-    check(blocked.single().contains("403") && blocked.single().contains("Bloqueado por FDT"), "petición con peso -> 403 local")
+    check(blocked.single().contains("403") && blocked.single().contains("Blocked by FDT"), "petición con peso -> 403 local")
     check(srv.requests.get() == 1 && srv.bodies.none { it.contains("80.4") }, "el servidor NUNCA recibió el peso (peticiones: ${srv.requests.get()})")
     check(store.exchangesSnapshot().last().blockedReason != null, "queda registrada como bloqueada")
     // bloquear toda la red
@@ -371,7 +371,7 @@ fun testMitm() {
         ssl.inputStream.read()
     }
     Thread.sleep(300)
-    check((r.getOrNull() ?: -1) == -1 && evil.requests.get() == 0 && s3.connectionsSnapshot().last().note?.contains("no válido") == true,
+    check((r.getOrNull() ?: -1) == -1 && evil.requests.get() == 0 && s3.connectionsSnapshot().last().note?.contains("invalid certificate") == true,
         "servidor con certificado inválido -> se corta, no se le envía nada")
 }
 

@@ -41,7 +41,7 @@ object HarExport {
             sb.append("\"cookies\":[],\"headersSize\":-1,\"bodySize\":").append(e.requestBodySize)
             if (e.requestBody.isNotEmpty()) {
                 sb.append(",\"postData\":{\"mimeType\":").append(quote(e.requestHeader("content-type") ?: "")).append(',')
-                if (!includeValues) sb.append("\"text\":").append(quote("(oculto; exporta con valores para verlo)"))
+                if (!includeValues) sb.append("\"text\":").append(quote("(hidden; export with values to see it)"))
                 else if (isText) sb.append("\"text\":").append(quote(bodyText))
                 else sb.append("\"text\":").append(quote(Base64.getEncoder().encodeToString(e.requestBody))).append(",\"encoding\":\"base64\"")
                 sb.append('}')

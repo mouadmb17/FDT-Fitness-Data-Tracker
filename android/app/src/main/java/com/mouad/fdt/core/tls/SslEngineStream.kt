@@ -32,8 +32,8 @@ class SslEngineStream(private val engine: SSLEngine, private val rawIn: InputStr
                 HandshakeStatus.NEED_WRAP -> { wrapAndSend(empty); engine.handshakeStatus }
                 HandshakeStatus.NEED_TASK -> { runTasks(); engine.handshakeStatus }
                 else -> { // NEED_UNWRAP / NEED_UNWRAP_AGAIN
-                    val r = synchronized(readLock) { unwrapOnce() } ?: throw EOFException("el cliente cerró durante el handshake")
-                    if (r.status == SSLEngineResult.Status.CLOSED) throw SSLException("cerrado durante el handshake")
+                    val r = synchronized(readLock) { unwrapOnce() } ?: throw EOFException("client closed during handshake")
+                    if (r.status == SSLEngineResult.Status.CLOSED) throw SSLException("closed during handshake")
                     engine.handshakeStatus
                 }
             }
@@ -89,7 +89,7 @@ class SslEngineStream(private val engine: SSLEngine, private val rawIn: InputStr
             val res = engine.wrap(src, netOut)
             when (res.status!!) {
                 SSLEngineResult.Status.BUFFER_OVERFLOW -> { netOut = ByteBuffer.allocate(netOut.capacity() * 2); continue }
-                SSLEngineResult.Status.BUFFER_UNDERFLOW -> throw SSLException("underflow en wrap")
+                SSLEngineResult.Status.BUFFER_UNDERFLOW -> throw SSLException("underflow in wrap")
                 else -> {}
             }
             netOut.flip()

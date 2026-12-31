@@ -11,7 +11,7 @@ object MiniJson {
         p.ws()
         val v = p.value(0)
         p.ws()
-        require(p.i == s.length) { "basura al final" }
+        require(p.i == s.length) { "trailing garbage" }
         return v
     }
 
@@ -35,8 +35,8 @@ object MiniJson {
         var i = 0
         fun ws() { while (i < s.length && s[i].isWhitespace()) i++ }
         fun value(depth: Int): Any? {
-            require(depth < 64) { "demasiado anidado" }
-            require(i < s.length) { "fin inesperado" }
+            require(depth < 64) { "nested too deep" }
+            require(i < s.length) { "unexpected end" }
             return when (val c = s[i]) {
                 '{' -> obj(depth)
                 '[' -> arr(depth)
@@ -44,7 +44,7 @@ object MiniJson {
                 't' -> lit("true", true)
                 'f' -> lit("false", false)
                 'n' -> lit("null", null)
-                else -> if (c == '-' || c.isDigit()) num() else throw IllegalArgumentException("carácter $c")
+                else -> if (c == '-' || c.isDigit()) num() else throw IllegalArgumentException("character $c")
             }
         }
         fun lit(w: String, v: Any?): Any? {
@@ -63,7 +63,7 @@ object MiniJson {
             i++ // "
             val sb = StringBuilder()
             while (true) {
-                require(i < s.length) { "cadena sin cerrar" }
+                require(i < s.length) { "unterminated string" }
                 val c = s[i++]
                 when (c) {
                     '"' -> return sb.toString()
@@ -86,11 +86,11 @@ object MiniJson {
             ws()
             if (i < s.length && s[i] == '}') { i++; return m }
             while (true) {
-                ws(); require(i < s.length && s[i] == '"') { "clave" }
+                ws(); require(i < s.length && s[i] == '"') { "key" }
                 val k = str(); ws()
                 require(i < s.length && s[i] == ':') { ":" }; i++; ws()
                 m[k] = value(depth + 1); ws()
-                require(i < s.length) { "fin" }
+                require(i < s.length) { "end" }
                 if (s[i] == ',') { i++; continue }
                 require(s[i] == '}') { "}" }; i++
                 return m
@@ -103,7 +103,7 @@ object MiniJson {
             if (i < s.length && s[i] == ']') { i++; return l }
             while (true) {
                 ws(); l += value(depth + 1); ws()
-                require(i < s.length) { "fin" }
+                require(i < s.length) { "end" }
                 if (s[i] == ',') { i++; continue }
                 require(s[i] == ']') { "]" }; i++
                 return l

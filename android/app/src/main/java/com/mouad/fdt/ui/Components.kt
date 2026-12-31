@@ -3,6 +3,11 @@ package com.mouad.fdt.ui
 import android.graphics.Bitmap
 import android.provider.Settings
 import android.util.LruCache
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,13 +17,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,11 +31,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -43,9 +59,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -55,104 +70,278 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.math.PI
-import kotlin.math.exp
-import kotlin.math.max
-import kotlin.math.sin
 
-// ----------------------------------------------------------------------------- estructura
+// ----------------------------------------------------------------------------- titles
 
+/** Large title for the top-level screens. */
 @Composable
-fun ScreenTitle(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) {
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
+fun LargeTitle(title: String, subtitle: String? = null, action: (@Composable () -> Unit)? = null) {
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Ink)
-                }
-            }
-            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            trailing()
+            Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            if (action != null) action()
         }
-        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Slate, modifier = Modifier.padding(top = 2.dp))
+        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
-/** Título de sección: frase normal en serif, sin mayúsculas forzadas. */
+/** Top bar for detail screens: back arrow and a one-line title. */
 @Composable
-fun SectionHeading(text: String, detail: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall)
+fun DetailBar(title: String, onBack: () -> Unit, action: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().height(56.dp).offset(x = (-12).dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Ink) }
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (action != null) action()
     }
 }
 
-/** Bloque blanco sobre el fondo porcelana. [edge] pinta una franja lateral con significado. */
+/** Small label above a group. */
 @Composable
-fun Sheet(modifier: Modifier = Modifier, edge: Color? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+fun SectionLabel(text: String, trailing: String? = null, onTrailing: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 8.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.Bottom) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = Muted, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(
+            trailing, style = MaterialTheme.typography.labelMedium, color = if (onTrailing != null) Info else Muted,
+            modifier = if (onTrailing != null) Modifier.clickable(onClick = onTrailing) else Modifier,
+        )
+    }
+}
+
+// ----------------------------------------------------------------------------- groups
+
+/** White rounded group. Rows inside are separated with [GroupDivider]. */
+@Composable
+fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Paper), content = content)
+}
+
+@Composable
+fun GroupDivider(inset: Dp = 16.dp) = HorizontalDivider(Modifier.padding(start = inset), thickness = 1.dp, color = Line)
+
+/** One cell of a group drawn across several lazy items: rounded only at the ends. */
+fun Modifier.groupCell(index: Int, count: Int): Modifier {
+    val r = 16.dp
+    val shape = when {
+        count <= 1 -> RoundedCornerShape(r)
+        index == 0 -> RoundedCornerShape(topStart = r, topEnd = r)
+        index == count - 1 -> RoundedCornerShape(bottomStart = r, bottomEnd = r)
+        else -> RectangleShape
+    }
+    return this.fillMaxWidth().clip(shape).background(Paper)
+}
+
+@Composable
+fun ListRow(
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+    subtitleColor: Color = Muted,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    chevron: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
-        modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(shape).background(Paper).border(1.dp, Hairline, shape)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+        modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (edge != null) Box(Modifier.width(4.dp).fillMaxHeight().background(edge))
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+        if (leading != null) { leading(); Spacer(Modifier.width(12.dp)) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = subtitleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
+        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted, modifier = Modifier.size(20.dp))
     }
 }
 
 @Composable
-fun RowDivider() = HorizontalDivider(color = Hairline, thickness = 1.dp)
+fun ValueRow(label: String, value: String, valueColor: Color = Ink, mono: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.Top) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Muted, modifier = Modifier.width(118.dp))
+        Text(value, color = valueColor, style = if (mono) Mono else MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+    }
+}
 
-/** Etiqueta: punto de color + texto, sin fondo tintado. */
+class ValueItem(val label: String, val value: String, val color: Color = Ink, val mono: Boolean = false)
+
 @Composable
-fun Tag(text: String, color: Color, modifier: Modifier = Modifier) {
-    Row(modifier.border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(7.dp).background(color, CircleShape))
-        Spacer(Modifier.width(5.dp))
-        Text(text, color = Ink, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+fun ValueGroup(items: List<ValueItem>) {
+    Group {
+        items.forEachIndexed { i, v ->
+            if (i > 0) GroupDivider()
+            ValueRow(v.label, v.value, v.color, v.mono)
+        }
     }
 }
 
 @Composable
-fun KeyValue(key: String, value: String, valueColor: Color = Ink, mono: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-        Text(key, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(112.dp).padding(top = 1.dp))
-        Text(value, color = valueColor, style = if (mono) Mono else MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+fun ToggleRow(title: String, subtitle: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(
+            checked = checked, onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Paper, checkedTrackColor = Ink,
+                uncheckedThumbColor = Muted, uncheckedTrackColor = Fill, uncheckedBorderColor = Line,
+            ),
+        )
     }
 }
 
+/** Single-choice row with a check mark, like a system settings list. */
 @Composable
-fun Code(text: String) {
+fun ChoiceRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall)
+        }
+        if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Ink, modifier = Modifier.size(20.dp))
+        else Spacer(Modifier.size(20.dp))
+    }
+}
+
+// ----------------------------------------------------------------------------- small parts
+
+@Composable
+fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
     Text(
-        text, style = Mono,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFFEAEFF4))
-            .horizontalScroll(rememberScrollState()).padding(12.dp),
+        text, color = color, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.10f)).padding(horizontal = 9.dp, vertical = 3.dp),
     )
 }
 
 @Composable
-fun EmptyState(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = Slate, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-    }
-}
+fun Dot(color: Color, size: Dp = 8.dp) = Box(Modifier.size(size).clip(CircleShape).background(color))
 
-/** Cifra grande con su significado debajo; para el resumen del inicio. */
+/** Tinted card with a coloured dot, for verdicts and warnings. */
 @Composable
-fun Figure(value: String, label: String, color: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    Column(modifier.let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = 6.dp)) {
-        Text(value, color = color, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium)
-        Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+fun Notice(
+    title: String,
+    body: String?,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (color == Muted) Paper else color.copy(alpha = 0.08f))
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(16.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(Modifier.padding(top = 6.dp)) { Dot(color, 8.dp) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = if (color == Muted) Ink else color)
+            if (body != null) Text(body, style = MaterialTheme.typography.bodySmall, color = Ink.copy(alpha = 0.72f))
+            if (content != null) content()
+        }
     }
 }
 
-// ----------------------------------------------------------------------------- iconos de apps
+@Composable
+fun Stat(value: String, label: String, color: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(Paper)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 14.dp, vertical = 14.dp),
+    ) {
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = color)
+        Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun CodeBlock(text: String) {
+    Text(
+        text, style = Mono,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Paper)
+            .horizontalScroll(rememberScrollState()).padding(16.dp),
+    )
+}
+
+@Composable
+fun EmptyHint(title: String, body: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 36.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+        Text(body, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+fun <T> FilterPills(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { o ->
+            val on = o == selected
+            Text(
+                label(o), style = MaterialTheme.typography.labelMedium, color = if (on) Paper else Ink, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Ink else Paper).clickable { onSelect(o) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String) {
+    TextField(
+        value = value, onValueChange = onChange, singleLine = true,
+        placeholder = { Text(placeholder, color = Muted) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = Muted) },
+        trailingIcon = {
+            if (value.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = Muted) }
+        },
+        shape = RoundedCornerShape(14.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Paper, unfocusedContainerColor = Paper,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, cursorColor = Ink,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier.fillMaxWidth(), singleLine: Boolean = true, minLines: Int = 1, placeholder: String? = null) {
+    OutlinedTextField(
+        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine, minLines = minLines, modifier = modifier,
+        placeholder = if (placeholder != null) { { Text(placeholder, color = Muted) } } else null,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Ink, unfocusedBorderColor = Line, focusedLabelColor = Ink, cursorColor = Ink),
+    )
+}
+
+@Composable
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick, modifier = modifier.height(48.dp), shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Paper),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+}
+
+@Composable
+fun SecondaryButton(text: String, modifier: Modifier = Modifier, color: Color = Ink, onClick: () -> Unit) {
+    Button(
+        onClick = onClick, modifier = modifier.height(48.dp), shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(containerColor = Fill, contentColor = color),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+}
+
+/** Plain text action inside a group. */
+@Composable
+fun ActionRow(text: String, color: Color = Info, onClick: () -> Unit) {
+    Text(
+        text, color = color, style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+    )
+}
+
+// ----------------------------------------------------------------------------- app icons
 
 private object IconCache {
     val cache = LruCache<String, ImageBitmap>(200)
@@ -174,105 +363,62 @@ fun AppIcon(packageName: String, label: String, size: Dp = 40.dp) {
             }.getOrNull()
         }
     }
-    val shape = RoundedCornerShape(size * 0.28f)
+    val shape = RoundedCornerShape(size * 0.26f)
     val bmp = icon
     if (bmp != null) Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(size).clip(shape))
-    else Box(Modifier.size(size).clip(shape).background(Hairline), contentAlignment = Alignment.Center) {
-        Text(label.take(1).uppercase(), color = Slate, fontWeight = FontWeight.SemiBold)
+    else Box(Modifier.size(size).clip(shape).background(Fill), contentAlignment = Alignment.Center) {
+        Text(label.take(1).uppercase(), color = Muted, fontWeight = FontWeight.SemiBold)
     }
 }
 
-// ----------------------------------------------------------------------------- anillo de riesgo
+// ----------------------------------------------------------------------------- monitor button
 
+/** The one big control: a round button that starts and stops monitoring. */
 @Composable
-fun RiskRing(score: Int, color: Color, size: Dp = 44.dp) {
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size)) {
-            val w = this.size.minDimension * 0.11f
-            val inset = w / 2
-            val arcSize = Size(this.size.width - w, this.size.height - w)
-            drawArc(Hairline, -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(w))
-            if (score > 0) drawArc(color, -90f, 360f * score / 100f, false, Offset(inset, inset), arcSize, style = Stroke(w, cap = StrokeCap.Round))
-        }
-        Text(if (score > 0) "$score" else "–", color = if (score > 0) color else Slate, fontSize = (size.value * 0.30f).sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-// ----------------------------------------------------------------------------- trazo tipo ECG
-
-/** Un envío para el trazo: cuándo y de qué tipo. */
-data class TraceEvent(val time: Long, val color: Color, val strength: Float)
-
-/**
- * Monitor tipo electrocardiograma de los últimos 2 minutos. Plano si la captura está parada,
- * late suave si está activa, y cada petición con datos personales es un pico de su color
- * (rojo = sin cifrar, verde = bloqueada, ámbar = en HTTPS).
- */
-@Composable
-fun LeakTrace(events: List<TraceEvent>, running: Boolean, modifier: Modifier = Modifier) {
+fun MonitorButton(running: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val reduceMotion = remember {
         runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE) == 0f }.getOrDefault(false)
     }
-    val now by produceState(System.currentTimeMillis(), running, reduceMotion) {
-        while (true) {
-            value = System.currentTimeMillis()
-            delay(if (running && !reduceMotion) 40 else 1000)
+    Box(Modifier.size(188.dp), contentAlignment = Alignment.Center) {
+        if (running) {
+            if (reduceMotion) Box(Modifier.size(172.dp).clip(CircleShape).background(Safe.copy(alpha = 0.10f)))
+            else PulseRing()
+        }
+        Box(
+            Modifier.size(136.dp).clip(CircleShape).background(if (running) Ink else Paper)
+                .border(1.dp, if (running) Ink else Line, CircleShape).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            PowerGlyph(if (running) Paper else Ink, 42.dp)
         }
     }
-    val window = 120_000L
-    Canvas(modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(14.dp)).background(Paper).border(1.dp, Hairline, RoundedCornerShape(14.dp))) {
-        val w = size.width
-        val h = size.height
-        val mid = h * 0.62f
-        // Papel milimetrado de ECG
-        val minor = 12.dp.toPx()
-        var x = 0f
-        var i = 0
-        while (x < w) {
-            drawLine(if (i % 5 == 0) Color(0xFFF2D7DA) else Color(0xFFF8EBEC), Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
-            x += minor; i++
-        }
-        var y = 0f
-        i = 0
-        while (y < h) {
-            drawLine(if (i % 5 == 0) Color(0xFFF2D7DA) else Color(0xFFF8EBEC), Offset(0f, y), Offset(w, y), strokeWidth = 1f)
-            y += minor; i++
-        }
-        // Línea base: latido suave cada ~1,1 s mientras captura
-        val t = now
-        val base = Path()
-        val step = 3f
-        var px = 0f
-        while (px <= w) {
-            val tAt = t - ((w - px) / w * window).toLong()
-            var dy = 0f
-            if (running) {
-                val phase = ((tAt % 1100L) / 1100f)
-                dy = (-7f * exp(-((phase - 0.18f) * 38f).let { it * it })) + (3f * exp(-((phase - 0.26f) * 40f).let { it * it })) +
-                    (-2f * sin(phase * 2 * PI.toFloat()) * 0.3f)
-            }
-            if (px == 0f) base.moveTo(px, mid + dy) else base.lineTo(px, mid + dy)
-            px += step
-        }
-        drawPath(base, Ink.copy(alpha = if (running) 0.55f else 0.25f), style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
-        // Picos de cada envío con datos personales
-        for (e in events) {
-            val age = t - e.time
-            if (age < 0 || age > window) continue
-            val ex = w - age.toFloat() / window * w
-            val peak = h * (0.30f + 0.38f * e.strength.coerceIn(0f, 1f))
-            val spike = Path().apply {
-                moveTo(ex - 9f, mid)
-                lineTo(ex - 4f, mid + 6f)
-                lineTo(ex, mid - peak)
-                lineTo(ex + 5f, mid + 12f)
-                lineTo(ex + 10f, mid)
-            }
-            drawPath(spike, e.color, style = Stroke(2.2.dp.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round))
-            drawCircle(e.color, radius = 3.dp.toPx(), center = Offset(ex, mid - peak))
-        }
-        // Cursor de "ahora"
-        if (running) drawCircle(Ink, radius = max(2.5f, 3.dp.toPx()), center = Offset(w - 2f, mid))
+}
+
+@Composable
+private fun PulseRing() {
+    val transition = rememberInfiniteTransition(label = "pulse")
+    val phase by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 2400, easing = LinearEasing)), label = "phase",
+    )
+    Canvas(Modifier.size(188.dp)) {
+        val r = this.size.minDimension / 2
+        drawCircle(Safe.copy(alpha = 0.22f * (1f - phase)), radius = r * (0.72f + 0.28f * phase))
+        drawCircle(Safe.copy(alpha = 0.10f), radius = r * 0.78f)
+    }
+}
+
+@Composable
+private fun PowerGlyph(color: Color, glyphSize: Dp) {
+    Canvas(Modifier.size(glyphSize)) {
+        val w = this.size.minDimension
+        val stroke = w * 0.09f
+        val inset = stroke / 2 + w * 0.08f
+        drawArc(
+            color = color, startAngle = -60f, sweepAngle = 300f, useCenter = false,
+            topLeft = Offset(inset, inset), size = Size(w - 2 * inset, w - 2 * inset), style = Stroke(stroke, cap = StrokeCap.Round),
+        )
+        drawLine(color, Offset(w / 2, w * 0.04f), Offset(w / 2, w * 0.46f), strokeWidth = stroke, cap = StrokeCap.Round)
     }
 }

@@ -108,10 +108,10 @@ class FdtVpnService : VpnService() {
         val stop = PendingIntent.getService(this, 1, Intent(this, FdtVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, Fdt.CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_fdt)
-            .setContentTitle("FDT está inspeccionando el tráfico")
-            .setContentText("Las apps pasan por el proxy local antes de salir a Internet")
+            .setContentTitle("FDT is monitoring traffic")
+            .setContentText("App traffic goes through the local proxy before it reaches the internet")
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Detener", stop).build())
+            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -129,7 +129,7 @@ class FdtVpnService : VpnService() {
             val upstreamDns = (custom + systemDns + listOf(InetAddress.getByName("1.1.1.1"), InetAddress.getByName("8.8.8.8"))).distinct()
 
             val builder = Builder()
-                .setSession("FDT Fitness Data Tracker")
+                .setSession("FDT")
                 .setMtu(1500)
                 .addAddress(TUN_IP, 32)
                 .addRoute("0.0.0.0", 0)
@@ -153,7 +153,7 @@ class FdtVpnService : VpnService() {
             }
             monitoredPackages = monitored
 
-            val fd = builder.establish() ?: throw IllegalStateException("No se pudo crear la VPN (¿permiso revocado?)")
+            val fd = builder.establish() ?: throw IllegalStateException("Could not create the VPN (was the permission revoked?)")
             tunFd = fd
             val tunIp = parseIp(TUN_IP)
             val nat = TcpNat(tunIp, 0)
@@ -183,7 +183,7 @@ class FdtVpnService : VpnService() {
                 if (server != null) break
                 Thread.sleep(100)
             }
-            server ?: throw IllegalStateException("No se pudo abrir el proxy local en $TUN_IP")
+            server ?: throw IllegalStateException("Could not open the local proxy on $TUN_IP")
             nat.proxyPort = server.port
             server.start()
             proxyServer = server
@@ -206,9 +206,9 @@ class FdtVpnService : VpnService() {
             Fdt.store.addListener(listener)
             tunThread = Thread({ tun.run() }, "fdt-tun").apply { start() }
             _running.value = true
-            Log.i(TAG, "Captura iniciada: proxy en $TUN_IP:${server.port}, DNS $upstreamDns, apps=${monitored?.size ?: "todas"}")
+            Log.i(TAG, "Capture started: proxy on $TUN_IP:${server.port}, DNS $upstreamDns, apps=${monitored?.size ?: "all"}")
         } catch (e: Exception) {
-            Log.e(TAG, "Error al iniciar", e)
+            Log.e(TAG, "Start failed", e)
             _lastError.value = e.message ?: e.toString()
             stopCapture()
             stopSelf()
@@ -232,12 +232,12 @@ class FdtVpnService : VpnService() {
         val now = System.currentTimeMillis()
         if ((notified[key] ?: 0L) > now - 60_000) return
         notified[key] = now
-        val title = if (blocked != null) "Bloqueado: ${app.label} → $host" else when (transport) {
-            Transport.HTTP, Transport.TCP_EN_CLARO -> "${app.label} envía datos SIN CIFRAR"
-            else -> "${app.label} envía datos personales"
+        val title = if (blocked != null) "Blocked: ${app.label} → $host" else when (transport) {
+            Transport.HTTP, Transport.TCP_EN_CLARO -> "${app.label} sends unencrypted data"
+            else -> "${app.label} sends personal data"
         }
         val text = "${cats.joinToString(", ")} → $host (${transport.label})"
-        val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java).putExtra("tab", "hallazgos"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java).putExtra("tab", "alerts"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, Fdt.CHANNEL_FINDINGS)
             .setSmallIcon(R.drawable.ic_stat_fdt)
             .setContentTitle(title)

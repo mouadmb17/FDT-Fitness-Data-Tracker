@@ -4,33 +4,33 @@ import java.util.concurrent.atomic.AtomicLong
 
 data class AppIdentity(val uid: Int, val packageName: String, val label: String) {
     companion object {
-        val UNKNOWN = AppIdentity(-1, "desconocida", "App desconocida")
+        val UNKNOWN = AppIdentity(-1, "unknown", "Unknown app")
     }
 }
 
-/** Cómo viaja (y cuánto vemos de) una conexión. */
+/** How a connection travels, and how much FDT can see of it. */
 enum class Transport(val label: String) {
-    PENDIENTE("Analizando…"),
-    HTTP("HTTP sin cifrar"),
-    HTTPS_DESCIFRADO("HTTPS descifrado"),
-    HTTPS_METADATOS("HTTPS (solo metadatos)"),
-    HTTPS_NO_DESCIFRABLE("HTTPS (la app rechaza la CA)"),
-    TCP_EN_CLARO("TCP sin cifrar (no HTTP)"),
-    OTRO("Otro protocolo"),
+    PENDIENTE("Analyzing…"),
+    HTTP("Unencrypted HTTP"),
+    HTTPS_DESCIFRADO("HTTPS, decrypted"),
+    HTTPS_METADATOS("HTTPS, metadata only"),
+    HTTPS_NO_DESCIFRABLE("HTTPS, rejects fake certificate"),
+    TCP_EN_CLARO("Unencrypted TCP (not HTTP)"),
+    OTRO("Other protocol"),
     UDP("UDP"),
 }
 
 enum class PiiCategory(val label: String) {
-    SALUD("Salud / medidas corporales"),
-    IDENTIDAD("Identidad"),
-    CONTACTO("Contacto"),
-    UBICACION("Ubicación"),
-    CREDENCIAL("Credenciales / sesión"),
-    DISPOSITIVO("Identificador del dispositivo"),
-    PROPIO("Tus datos (coincidencia exacta)"),
+    SALUD("Health and body measurements"),
+    IDENTIDAD("Identity"),
+    CONTACTO("Contact details"),
+    UBICACION("Location"),
+    CREDENCIAL("Credentials and session"),
+    DISPOSITIVO("Device identifier"),
+    PROPIO("Your data (exact match)"),
 }
 
-enum class FieldLocation(val label: String) { URL("URL"), QUERY("Query"), HEADER("Cabecera"), COOKIE("Cookie"), BODY("Cuerpo"), STREAM("Flujo TCP") }
+enum class FieldLocation(val label: String) { URL("URL"), QUERY("Query"), HEADER("Header"), COOKIE("Cookie"), BODY("Body"), STREAM("TCP stream") }
 
 data class Finding(
     val category: PiiCategory,
@@ -74,7 +74,7 @@ class HttpExchange(
     val host: String,
     val httpVersion: String,
     val requestHeaders: List<Pair<String, String>>,
-    /** Cuerpo de la petición ya descomprimido (recortado a un máximo). */
+    /** Request body, already decompressed (capped at a maximum size). */
     val requestBody: ByteArray,
     val requestBodyTruncated: Boolean,
     val requestBodySize: Long,

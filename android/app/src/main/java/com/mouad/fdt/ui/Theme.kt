@@ -16,48 +16,51 @@ import java.util.Date
 import java.util.Locale
 
 /*
- * Paleta "informe clínico": fondo porcelana, tinta azul marino y colores con significado fijo.
- *   Arteria  = viaja sin cifrar (lo grave)
- *   Vena     = cifrado, solo vemos metadatos
- *   Quirófano= descifrado por FDT o bloqueado a tiempo
- *   Yodo     = aviso / datos en HTTPS
+ * Neutral surfaces; colour is used only for state.
+ *   Leak    = sent without encryption (the serious case)
+ *   Caution = personal data inside HTTPS, or a known issue
+ *   Safe    = blocked in time, or the app rejects fake certificates
+ *   Info    = encrypted, only metadata visible
  */
-val Porcelain = Color(0xFFF1F4F7)
+val Backdrop = Color(0xFFF3F4F6)
 val Paper = Color(0xFFFFFFFF)
-val Ink = Color(0xFF13233A)
-val Slate = Color(0xFF5B6B80)
-val Hairline = Color(0xFFD9E1E9)
-val Artery = Color(0xFFC62839)
-val Vein = Color(0xFF2F5FD0)
-val Surgical = Color(0xFF0E8070)
-val Iodine = Color(0xFFB7791F)
+val Ink = Color(0xFF17191C)
+val Muted = Color(0xFF6E737B)
+val Line = Color(0xFFE5E7EB)
+val Fill = Color(0xFFF0F1F3)
+val Leak = Color(0xFFD12C3F)
+val Caution = Color(0xFFB86E00)
+val Safe = Color(0xFF12805C)
+val Info = Color(0xFF2E62D9)
 
 private val scheme = lightColorScheme(
     primary = Ink, onPrimary = Paper,
-    secondary = Surgical, onSecondary = Paper,
-    tertiary = Vein,
-    error = Artery, onError = Paper,
-    background = Porcelain, onBackground = Ink,
+    secondary = Safe, onSecondary = Paper,
+    tertiary = Info,
+    error = Leak, onError = Paper,
+    background = Backdrop, onBackground = Ink,
     surface = Paper, onSurface = Ink,
-    surfaceVariant = Porcelain, onSurfaceVariant = Slate,
-    surfaceContainer = Paper, surfaceContainerHigh = Paper, surfaceContainerLow = Porcelain,
-    surfaceContainerLowest = Paper, surfaceContainerHighest = Porcelain,
-    secondaryContainer = Color(0xFFDCEFEA), onSecondaryContainer = Ink,
-    outline = Hairline, outlineVariant = Hairline,
+    surfaceVariant = Fill, onSurfaceVariant = Muted,
+    surfaceContainer = Paper, surfaceContainerHigh = Paper, surfaceContainerLow = Backdrop,
+    surfaceContainerLowest = Paper, surfaceContainerHighest = Fill,
+    secondaryContainer = Fill, onSecondaryContainer = Ink,
+    outline = Line, outlineVariant = Line,
 )
 
-/** Serif para títulos (tono de informe), sans para el texto, mono solo para lo capturado. */
+private val sans = FontFamily.Default
+
 private val type = Typography(
-    headlineMedium = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp, color = Ink),
-    headlineSmall = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 23.sp, lineHeight = 29.sp, color = Ink),
-    titleLarge = TextStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp),
-    titleMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
-    titleSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
-    bodyLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 21.sp),
-    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 12.sp, lineHeight = 17.sp, color = Slate),
-    labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
-    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, fontSize = 12.sp),
+    headlineLarge = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp, color = Ink),
+    headlineSmall = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.2).sp, color = Ink),
+    titleLarge = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp),
+    titleMedium = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 23.sp),
+    titleSmall = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 21.sp),
+    bodyLarge = TextStyle(fontFamily = sans, fontSize = 16.sp, lineHeight = 23.sp),
+    bodyMedium = TextStyle(fontFamily = sans, fontSize = 15.sp, lineHeight = 21.sp),
+    bodySmall = TextStyle(fontFamily = sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted),
+    labelLarge = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 15.sp),
+    labelMedium = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 13.sp),
+    labelSmall = TextStyle(fontFamily = sans, fontWeight = FontWeight.Medium, fontSize = 12.sp),
 )
 
 val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp, lineHeight = 18.sp, color = Ink)
@@ -66,48 +69,62 @@ val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.5.sp, line
 fun FdtTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme, typography = type, content = content)
 
 fun transportColor(t: Transport): Color = when (t) {
-    Transport.HTTP, Transport.TCP_EN_CLARO -> Artery
-    Transport.HTTPS_DESCIFRADO -> Surgical
-    Transport.HTTPS_NO_DESCIFRABLE -> Iodine
-    Transport.HTTPS_METADATOS -> Vein
-    else -> Slate
+    Transport.HTTP, Transport.TCP_EN_CLARO -> Leak
+    Transport.HTTPS_DESCIFRADO -> Caution
+    Transport.HTTPS_NO_DESCIFRABLE -> Safe
+    Transport.HTTPS_METADATOS -> Info
+    else -> Muted
 }
+
+/** Short transport label for lists. */
+fun transportShort(t: Transport): String = when (t) {
+    Transport.HTTP -> "Unencrypted"
+    Transport.TCP_EN_CLARO -> "Unencrypted TCP"
+    Transport.HTTPS_DESCIFRADO -> "Decrypted"
+    Transport.HTTPS_METADATOS -> "Encrypted"
+    Transport.HTTPS_NO_DESCIFRABLE -> "Encrypted, verified"
+    Transport.UDP -> "UDP"
+    Transport.OTRO -> "Other"
+    Transport.PENDIENTE -> "Analyzing"
+}
+
+fun isCleartext(t: Transport) = t == Transport.HTTP || t == Transport.TCP_EN_CLARO
 
 fun categoryColor(c: PiiCategory): Color = when (c) {
-    PiiCategory.SALUD -> Artery
-    PiiCategory.PROPIO -> Color(0xFF8E1B3A)
-    PiiCategory.CREDENCIAL -> Iodine
-    PiiCategory.UBICACION -> Color(0xFF6B46C1)
-    PiiCategory.CONTACTO, PiiCategory.IDENTIDAD -> Vein
-    PiiCategory.DISPOSITIVO -> Slate
+    PiiCategory.SALUD, PiiCategory.PROPIO, PiiCategory.CREDENCIAL, PiiCategory.UBICACION -> Leak
+    PiiCategory.CONTACTO, PiiCategory.IDENTIDAD -> Caution
+    PiiCategory.DISPOSITIVO -> Muted
 }
 
-/** Nombre corto para la UI. */
+/** Short category name for the UI. */
 fun categoryShort(c: PiiCategory): String = when (c) {
-    PiiCategory.SALUD -> "Cuerpo y salud"
-    PiiCategory.IDENTIDAD -> "Identidad"
-    PiiCategory.CONTACTO -> "Contacto"
-    PiiCategory.UBICACION -> "Ubicación"
-    PiiCategory.CREDENCIAL -> "Credenciales"
-    PiiCategory.DISPOSITIVO -> "Dispositivo"
-    PiiCategory.PROPIO -> "Tus datos"
+    PiiCategory.SALUD -> "Health"
+    PiiCategory.IDENTIDAD -> "Identity"
+    PiiCategory.CONTACTO -> "Contact"
+    PiiCategory.UBICACION -> "Location"
+    PiiCategory.CREDENCIAL -> "Credentials"
+    PiiCategory.DISPOSITIVO -> "Device ID"
+    PiiCategory.PROPIO -> "Your data"
 }
 
 fun formatBytes(b: Long): String = when {
     b < 1024 -> "$b B"
-    b < 1024 * 1024 -> "%.1f KB".format(b / 1024.0)
-    else -> "%.1f MB".format(b / 1024.0 / 1024.0)
+    b < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", b / 1024.0)
+    else -> String.format(Locale.US, "%.1f MB", b / 1024.0 / 1024.0)
 }
 
-private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
 fun formatTime(t: Long): String = synchronized(timeFmt) { timeFmt.format(Date(t)) }
 
 fun ago(t: Long, now: Long = System.currentTimeMillis()): String {
     val s = (now - t) / 1000
     return when {
-        s < 5 -> "ahora"
-        s < 60 -> "hace $s s"
-        s < 3600 -> "hace ${s / 60} min"
+        s < 5 -> "now"
+        s < 60 -> "${s}s ago"
+        s < 3600 -> "${s / 60} min ago"
         else -> formatTime(t)
     }
 }
+
+/** "1 connection", "3 connections". */
+fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"

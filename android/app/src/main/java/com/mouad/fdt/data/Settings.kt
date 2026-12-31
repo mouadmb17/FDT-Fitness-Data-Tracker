@@ -8,28 +8,28 @@ import com.mouad.fdt.core.policy.Policy
 import org.json.JSONObject
 
 enum class MonitorMode(val label: String, val description: String) {
-    TODAS("Todas las apps", "Captura el tráfico de todo el móvil."),
-    FITNESS("Solo apps de fitness/salud", "Solo las apps detectadas como fitness/salud (menos ruido)."),
-    SELECCIONADAS("Solo las que elija", "Solo las apps que marques en su ficha."),
+    TODAS("All apps", "Captures traffic from the whole phone."),
+    FITNESS("Health and fitness apps", "Only apps detected as health or fitness. Less noise."),
+    SELECCIONADAS("Apps I choose", "Only the apps you select on their page."),
 }
 
-/** Tus datos para buscarlos en el tráfico. Se guardan solo en este móvil. */
+/** Your own data, to look for in the traffic. Stored only on this phone. */
 data class MyData(
     val email: String = "", val name: String = "", val phone: String = "", val birthdate: String = "",
     val weight: String = "", val height: String = "", val extra: String = "",
 ) {
     fun canaries(): List<UserCanary> = buildList {
         if (email.isNotBlank()) add(UserCanary("email", email.trim()))
-        if (name.isNotBlank()) add(UserCanary("nombre", name.trim()))
+        if (name.isNotBlank()) add(UserCanary("name", name.trim()))
         if (phone.isNotBlank()) {
-            add(UserCanary("teléfono", phone.trim()))
+            add(UserCanary("phone", phone.trim()))
             val digits = phone.filter { it.isDigit() }
-            if (digits.length >= 9) add(UserCanary("teléfono (sin prefijo)", digits.takeLast(9)))
+            if (digits.length >= 9) add(UserCanary("phone (no prefix)", digits.takeLast(9)))
         }
-        if (birthdate.isNotBlank()) add(UserCanary("fecha de nacimiento", birthdate.trim()))
-        if (weight.isNotBlank()) add(UserCanary("peso", weight.trim(), numeric = true))
-        if (height.isNotBlank()) add(UserCanary("altura", height.trim(), numeric = true))
-        extra.split('\n', ',').map { it.trim() }.filter { it.length >= 3 }.forEach { add(UserCanary("dato vigilado «$it»", it)) }
+        if (birthdate.isNotBlank()) add(UserCanary("date of birth", birthdate.trim()))
+        if (weight.isNotBlank()) add(UserCanary("weight", weight.trim(), numeric = true))
+        if (height.isNotBlank()) add(UserCanary("height", height.trim(), numeric = true))
+        extra.split('\n', ',').map { it.trim() }.filter { it.length >= 3 }.forEach { add(UserCanary("watched text \"$it\"", it)) }
     }
 }
 
@@ -86,7 +86,7 @@ class Settings(context: Context) {
         appRules = appRules.toMutableMap().apply { if (rule == AppRule.PERMITIR) remove(pkg) else put(pkg, rule) }
     }
 
-    /** Copia los ajustes a los objetos que usa el motor (se puede llamar en caliente). */
+    /** Copies the settings into the engine objects. Safe to call while capturing. */
     fun applyTo(policy: Policy, detector: PiiDetector) {
         policy.appRules.clear()
         policy.appRules.putAll(appRules)

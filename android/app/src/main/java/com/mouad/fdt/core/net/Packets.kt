@@ -34,7 +34,7 @@ object Checksum {
 
 fun ipToInt(a: InetAddress): Int {
     val b = a.address
-    require(b.size == 4) { "solo IPv4" }
+    require(b.size == 4) { "IPv4 only" }
     return ((b[0].toInt() and 0xff) shl 24) or ((b[1].toInt() and 0xff) shl 16) or
         ((b[2].toInt() and 0xff) shl 8) or (b[3].toInt() and 0xff)
 }
@@ -48,7 +48,7 @@ fun ipToString(ip: Int): String =
 
 fun parseIp(s: String): Int {
     val p = s.trim().split('.')
-    require(p.size == 4) { "IP inválida: $s" }
+    require(p.size == 4) { "Invalid IP: $s" }
     return p.fold(0) { acc, x -> (acc shl 8) or (x.toInt() and 0xff) }
 }
 

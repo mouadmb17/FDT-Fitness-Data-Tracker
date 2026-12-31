@@ -39,7 +39,7 @@ class ByteReader(private val input: InputStream, private val onRead: (Int) -> Un
         while (true) {
             if (!fill()) {
                 if (raw.size() == start) return null
-                throw EOFException("línea incompleta")
+                throw EOFException("incomplete line")
             }
             var i = pos
             while (i < lim && buf[i] != '\n'.code.toByte()) i++
@@ -53,7 +53,7 @@ class ByteReader(private val input: InputStream, private val onRead: (Int) -> Un
             }
             raw.write(buf, pos, lim - pos)
             pos = lim
-            if (raw.size() - start > max) throw HttpParseException("línea demasiado larga")
+            if (raw.size() - start > max) throw HttpParseException("line too long")
         }
     }
 
@@ -61,7 +61,7 @@ class ByteReader(private val input: InputStream, private val onRead: (Int) -> Un
     fun copyExactly(n: Long, out: OutputStream?, tap: ByteArrayOutputStream? = null, tapLimit: Int = 0) {
         var left = n
         while (left > 0) {
-            if (!fill()) throw EOFException("faltan $left bytes")
+            if (!fill()) throw EOFException("$left bytes missing")
             val k = minOf(left, (lim - pos).toLong()).toInt()
             out?.write(buf, pos, k)
             if (tap != null && tap.size() < tapLimit) tap.write(buf, pos, minOf(k, tapLimit - tap.size()))
@@ -129,7 +129,7 @@ object Http {
         // Saltar CRLF sueltos entre peticiones.
         do { head.reset(); line = r.readLine(head) ?: return null } while (line!!.isEmpty())
         val parts = line.split(' ')
-        if (parts.size < 3 || parts[0] !in METHODS || !parts[2].startsWith("HTTP/")) throw HttpParseException("no es HTTP: ${line.take(60)}", head.toByteArray())
+        if (parts.size < 3 || parts[0] !in METHODS || !parts[2].startsWith("HTTP/")) throw HttpParseException("not HTTP: ${line.take(60)}", head.toByteArray())
         val headers = try { readHeaders(r, head) } catch (e: HttpParseException) { throw HttpParseException(e.message ?: "cabeceras", head.toByteArray()) }
         val keptHead = ByteArrayOutputStream()
         // "Expect: 100-continue": contestamos nosotros el 100 y quitamos la cabecera al reenviar,
@@ -164,14 +164,14 @@ object Http {
         if (te != null && te.contains("chunked", true)) {
             while (true) {
                 val sizeLine = r.readLine(rawBody) ?: throw EOFException("chunked")
-                val n = sizeLine.substringBefore(';').trim().toLongOrNull(16) ?: throw HttpParseException("chunk inválido")
+                val n = sizeLine.substringBefore(';').trim().toLongOrNull(16) ?: throw HttpParseException("invalid chunk")
                 if (n == 0L) {
                     // trailers
                     while (true) { val t = r.readLine(rawBody) ?: break; if (t.isEmpty()) break }
                     break
                 }
                 size += n
-                if (size > MAX_BUFFERED_BODY) throw HttpParseException("cuerpo chunked demasiado grande")
+                if (size > MAX_BUFFERED_BODY) throw HttpParseException("chunked body too large")
                 r.copyExactly(n, rawBody, wireBody, MAX_BUFFERED_BODY.toInt())
                 r.readLine(rawBody)
             }
@@ -202,9 +202,9 @@ object Http {
     fun readHeaders(r: ByteReader, raw: ByteArrayOutputStream): List<Pair<String, String>> {
         val headers = ArrayList<Pair<String, String>>()
         while (true) {
-            val h = r.readLine(raw) ?: throw EOFException("cabeceras incompletas")
+            val h = r.readLine(raw) ?: throw EOFException("incomplete headers")
             if (h.isEmpty()) break
-            if (raw.size() > 128 * 1024) throw HttpParseException("cabeceras demasiado grandes")
+            if (raw.size() > 128 * 1024) throw HttpParseException("headers too large")
             val idx = h.indexOf(':')
             if (idx > 0) headers += h.substring(0, idx).trim() to h.substring(idx + 1).trim()
         }
@@ -226,7 +226,7 @@ object Http {
         val status = r.readLine(head) ?: return null
         val p = status.split(' ', limit = 3)
         val code = if (p.size >= 2 && p[0].startsWith("HTTP/")) p[1].toIntOrNull() else null
-        if (code == null) { out.write(head.toByteArray()); throw HttpParseException("respuesta no HTTP") }
+        if (code == null) { out.write(head.toByteArray()); throw HttpParseException("non-HTTP response") }
         val headers = try { readHeaders(r, head) } catch (e: HttpParseException) { out.write(head.toByteArray()); throw e }
         out.write(head.toByteArray())
         out.flush()
@@ -285,7 +285,7 @@ object Http {
     } catch (_: Exception) { null }
 
     fun blockedResponse(reason: String): ByteArray {
-        val body = "Bloqueado por FDT Fitness Data Tracker\n$reason\n".toByteArray(Charsets.UTF_8)
+        val body = "Blocked by FDT\n$reason\n".toByteArray(Charsets.UTF_8)
         val head = "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${body.size}\r\n" +
             "Connection: close\r\nX-FDT-Blocked: 1\r\n\r\n"
         return head.toByteArray(Charsets.ISO_8859_1) + body

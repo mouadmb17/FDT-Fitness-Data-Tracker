@@ -28,28 +28,28 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
     // Claves que cuentan si son la clave entera (normalizada).
     private val fullKeys: Map<String, KeyRule> = buildMap {
         fun put(c: PiiCategory, label: String, kind: Kind, vararg k: String) = k.forEach { this[it] = KeyRule(c, label, kind) }
-        put(PiiCategory.SALUD, "Peso", Kind.WEIGHT, "weight", "wt", "bodyweight", "peso", "kg", "weightkg", "mass", "bodymass")
-        put(PiiCategory.SALUD, "Altura", Kind.HEIGHT, "height", "altura", "estatura", "stature", "heightcm")
-        put(PiiCategory.SALUD, "IMC", Kind.BMI, "bmi", "imc")
-        put(PiiCategory.SALUD, "Grasa corporal", Kind.PERCENT, "fat", "bodyfat", "fatrate", "bodyfatrate", "grasa", "pbf", "fatpercent", "visceralfat", "visceral", "subcutaneousfat")
-        put(PiiCategory.SALUD, "Composición corporal", Kind.NUMBER, "muscle", "musclerate", "musclemass", "skeletalmuscle", "bone", "bonemass", "water", "waterrate", "bodywater", "protein", "proteinrate", "bmr", "metabolism", "metabolicage", "bodyage", "impedance", "resistance", "electrode", "lbm", "leanbodymass", "ffm", "waist", "hip", "chest")
-        put(PiiCategory.SALUD, "Frecuencia cardiaca", Kind.HEART, "hr", "heartrate", "heartbeat", "bpm", "pulse", "pulso", "restinghr", "maxhr", "hrv")
-        put(PiiCategory.SALUD, "Tensión / oxígeno / glucosa", Kind.NUMBER, "systolic", "diastolic", "sbp", "dbp", "bloodpressure", "spo2", "oxygen", "bloodoxygen", "glucose", "bloodsugar", "glucosa", "ecg", "temperature", "bodytemperature", "vo2max", "stress")
-        put(PiiCategory.SALUD, "Actividad / sueño", Kind.NUMBER, "steps", "step", "stepcount", "pasos", "calorie", "calories", "kcal", "cal", "sleep", "sleeptime", "deepsleep", "lightsleep", "remsleep", "sleepscore", "activeminutes")
-        put(PiiCategory.SALUD, "Salud reproductiva", Kind.ANY, "menstrual", "menstruation", "ovulation", "pregnancy", "pregnant", "lastperiod")
-        put(PiiCategory.IDENTIDAD, "Nombre", Kind.NAME, "name", "username", "nickname", "nick", "firstname", "lastname", "fullname", "realname", "givenname", "familyname", "surname", "nombre", "apellido", "apellidos", "displayname")
-        put(PiiCategory.IDENTIDAD, "Fecha de nacimiento / edad", Kind.DATE, "birthday", "birth", "birthdate", "dob", "dateofbirth", "fechanacimiento", "nacimiento", "age", "edad", "birthyear")
-        put(PiiCategory.IDENTIDAD, "Sexo / género", Kind.ANY, "sex", "gender", "sexo", "genero")
-        put(PiiCategory.IDENTIDAD, "Documento de identidad", Kind.TEXT, "idcard", "dni", "nif", "nie", "passport", "ssn")
+        put(PiiCategory.SALUD, "Weight", Kind.WEIGHT, "weight", "wt", "bodyweight", "peso", "kg", "weightkg", "mass", "bodymass")
+        put(PiiCategory.SALUD, "Height", Kind.HEIGHT, "height", "altura", "estatura", "stature", "heightcm")
+        put(PiiCategory.SALUD, "BMI", Kind.BMI, "bmi", "imc")
+        put(PiiCategory.SALUD, "Body fat", Kind.PERCENT, "fat", "bodyfat", "fatrate", "bodyfatrate", "grasa", "pbf", "fatpercent", "visceralfat", "visceral", "subcutaneousfat")
+        put(PiiCategory.SALUD, "Body composition", Kind.NUMBER, "muscle", "musclerate", "musclemass", "skeletalmuscle", "bone", "bonemass", "water", "waterrate", "bodywater", "protein", "proteinrate", "bmr", "metabolism", "metabolicage", "bodyage", "impedance", "resistance", "electrode", "lbm", "leanbodymass", "ffm", "waist", "hip", "chest")
+        put(PiiCategory.SALUD, "Heart rate", Kind.HEART, "hr", "heartrate", "heartbeat", "bpm", "pulse", "pulso", "restinghr", "maxhr", "hrv")
+        put(PiiCategory.SALUD, "Blood pressure, oxygen or glucose", Kind.NUMBER, "systolic", "diastolic", "sbp", "dbp", "bloodpressure", "spo2", "oxygen", "bloodoxygen", "glucose", "bloodsugar", "glucosa", "ecg", "temperature", "bodytemperature", "vo2max", "stress")
+        put(PiiCategory.SALUD, "Activity or sleep", Kind.NUMBER, "steps", "step", "stepcount", "pasos", "calorie", "calories", "kcal", "cal", "sleep", "sleeptime", "deepsleep", "lightsleep", "remsleep", "sleepscore", "activeminutes")
+        put(PiiCategory.SALUD, "Reproductive health", Kind.ANY, "menstrual", "menstruation", "ovulation", "pregnancy", "pregnant", "lastperiod")
+        put(PiiCategory.IDENTIDAD, "Name", Kind.NAME, "name", "username", "nickname", "nick", "firstname", "lastname", "fullname", "realname", "givenname", "familyname", "surname", "nombre", "apellido", "apellidos", "displayname")
+        put(PiiCategory.IDENTIDAD, "Date of birth or age", Kind.DATE, "birthday", "birth", "birthdate", "dob", "dateofbirth", "fechanacimiento", "nacimiento", "age", "edad", "birthyear")
+        put(PiiCategory.IDENTIDAD, "Sex or gender", Kind.ANY, "sex", "gender", "sexo", "genero")
+        put(PiiCategory.IDENTIDAD, "ID document", Kind.TEXT, "idcard", "dni", "nif", "nie", "passport", "ssn")
         put(PiiCategory.CONTACTO, "Email", Kind.EMAIL, "email", "mail", "emailaddress", "useremail", "correo")
-        put(PiiCategory.CONTACTO, "Teléfono", Kind.PHONE, "phone", "mobile", "tel", "telephone", "phonenumber", "mobilephone", "msisdn", "telefono", "movil", "cellphone")
-        put(PiiCategory.CONTACTO, "Dirección", Kind.TEXT, "address", "street", "zipcode", "postcode", "postalcode", "direccion", "city")
-        put(PiiCategory.UBICACION, "Latitud", Kind.LAT, "lat", "latitude", "latitud", "gpslat")
-        put(PiiCategory.UBICACION, "Longitud", Kind.LON, "lng", "lon", "longitude", "longitud", "gpslng", "gpslon")
-        put(PiiCategory.UBICACION, "Ubicación", Kind.ANY, "location", "gps", "geo", "coordinates", "coords", "latlng", "altitude", "ssid", "bssid", "wifissid")
-        put(PiiCategory.CREDENCIAL, "Contraseña", Kind.SECRET, "password", "passwd", "pwd", "pass", "passcode", "contrasena", "userpassword", "newpassword", "oldpassword")
-        put(PiiCategory.CREDENCIAL, "Token / sesión", Kind.TOKEN, "token", "accesstoken", "refreshtoken", "authtoken", "idtoken", "sessionid", "session", "sid", "sessionkey", "auth", "apikey", "secret", "clientsecret", "userkey", "pushtoken", "fcmtoken")
-        put(PiiCategory.DISPOSITIVO, "Identificador de dispositivo", Kind.TEXT, "imei", "meid", "imsi", "iccid", "serial", "serialno", "serialnumber", "androidid", "deviceid", "udid", "gaid", "adid", "advertisingid", "idfa", "oaid", "mac", "macaddress", "wifimac", "btmac", "bluetoothmac", "deviceserial")
+        put(PiiCategory.CONTACTO, "Phone", Kind.PHONE, "phone", "mobile", "tel", "telephone", "phonenumber", "mobilephone", "msisdn", "telefono", "movil", "cellphone")
+        put(PiiCategory.CONTACTO, "Address", Kind.TEXT, "address", "street", "zipcode", "postcode", "postalcode", "direccion", "city")
+        put(PiiCategory.UBICACION, "Latitude", Kind.LAT, "lat", "latitude", "latitud", "gpslat")
+        put(PiiCategory.UBICACION, "Longitude", Kind.LON, "lng", "lon", "longitude", "longitud", "gpslng", "gpslon")
+        put(PiiCategory.UBICACION, "Location", Kind.ANY, "location", "gps", "geo", "coordinates", "coords", "latlng", "altitude", "ssid", "bssid", "wifissid")
+        put(PiiCategory.CREDENCIAL, "Password", Kind.SECRET, "password", "passwd", "pwd", "pass", "passcode", "contrasena", "userpassword", "newpassword", "oldpassword")
+        put(PiiCategory.CREDENCIAL, "Token or session", Kind.TOKEN, "token", "accesstoken", "refreshtoken", "authtoken", "idtoken", "sessionid", "session", "sid", "sessionkey", "auth", "apikey", "secret", "clientsecret", "userkey", "pushtoken", "fcmtoken")
+        put(PiiCategory.DISPOSITIVO, "Device identifier", Kind.TEXT, "imei", "meid", "imsi", "iccid", "serial", "serialno", "serialnumber", "androidid", "deviceid", "udid", "gaid", "adid", "advertisingid", "idfa", "oaid", "mac", "macaddress", "wifimac", "btmac", "bluetoothmac", "deviceserial")
     }
 
     // Tokens que bastan aunque formen parte de una clave compuesta (bodyFatRate, user_weight...).
@@ -91,7 +91,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
         // URL: ruta + query
         val path = target.substringBefore('?')
         val query = target.substringAfter('?', "")
-        scanFreeText(decode(path), FieldLocation.URL, "ruta", out)
+        scanFreeText(decode(path), FieldLocation.URL, "path", out)
         if (query.isNotEmpty()) formPairs(query).forEach { (k, v) -> checkPair(k, v, FieldLocation.QUERY, out, 0) }
         // Cabeceras
         for ((name, value) in headers) {
@@ -119,7 +119,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
         val text = printable(bytes) ?: return emptyList()
         val json = text.indexOfFirst { it == '{' || it == '[' }
         if (json >= 0) MiniJson.parseOrNull(text.substring(json).trim())?.let { walkJson(it, "", FieldLocation.STREAM, out, 0) }
-        scanFreeText(text, FieldLocation.STREAM, "flujo", out)
+        scanFreeText(text, FieldLocation.STREAM, "stream", out)
         canaryScan("", emptyList(), bytes, out)
         return out.result()
     }
@@ -133,7 +133,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
         when {
             ct.contains("json") || trimmed.startsWith("{") || trimmed.startsWith("[") -> {
                 val j = MiniJson.parseOrNull(text.trim())
-                if (j != null) walkJson(j, "", FieldLocation.BODY, out, 0) else scanFreeText(text, FieldLocation.BODY, "cuerpo", out)
+                if (j != null) walkJson(j, "", FieldLocation.BODY, out, 0) else scanFreeText(text, FieldLocation.BODY, "body", out)
             }
             ct.contains("x-www-form-urlencoded") || looksLikeForm(trimmed) ->
                 formPairs(text.trim()).forEach { (k, v) -> checkPair(k, v, FieldLocation.BODY, out, 0) }
@@ -142,9 +142,9 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
                 Regex("""<([A-Za-z_][\w\-.:]*)[^>]*>([^<]{1,512})</\1>""").findAll(text).forEach {
                     checkPair(it.groupValues[1].substringAfter(':'), it.groupValues[2].trim(), FieldLocation.BODY, out, 0)
                 }
-                scanFreeText(text, FieldLocation.BODY, "cuerpo", out)
+                scanFreeText(text, FieldLocation.BODY, "body", out)
             }
-            else -> printable(body)?.let { scanFreeText(it, FieldLocation.BODY, "cuerpo", out) }
+            else -> printable(body)?.let { scanFreeText(it, FieldLocation.BODY, "body", out) }
         }
     }
 
@@ -211,7 +211,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
             if (plausible != false) {
                 var conf = if (cookie) 55 else if (plausible == true) 88 else 65
                 if (norm in weakKeys) conf -= 25
-                out.add(Finding(rule.category, fullKey, value.take(512), loc, why ?: "Campo «$lastKey» (${rule.label})", conf))
+                out.add(Finding(rule.category, fullKey, value.take(512), loc, why ?: "Field \"$lastKey\" (${rule.label})", conf))
             }
         }
         // Patrones del valor, se llame como se llame el campo.
@@ -223,7 +223,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
                 if (t == 0.0) continue
                 val scales = doubleArrayOf(1.0, 10.0, 100.0, 1000.0)
                 if (scales.any { abs(n - t * it) <= 0.05 * it } && abs(n) >= 1) {
-                    out.add(Finding(PiiCategory.PROPIO, fullKey, value, loc, "Igual a tu ${c.label} (${c.value})", 92))
+                    out.add(Finding(PiiCategory.PROPIO, fullKey, value, loc, "Matches your ${c.label} (${c.value})", 92))
                 }
             }
         }
@@ -260,28 +260,28 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
 
     private fun valuePatterns(key: String, v: String, loc: FieldLocation, out: Collector) {
         if (v.length > 4096) return
-        emailRe.find(v)?.let { out.add(Finding(PiiCategory.CONTACTO, key, it.value, loc, "Dirección de email", 90)) }
-        jwtRe.find(v)?.let { out.add(Finding(PiiCategory.CREDENCIAL, key, it.value, loc, "Token JWT", 82)) }
+        emailRe.find(v)?.let { out.add(Finding(PiiCategory.CONTACTO, key, it.value, loc, "Email address", 90)) }
+        jwtRe.find(v)?.let { out.add(Finding(PiiCategory.CREDENCIAL, key, it.value, loc, "JWT token", 82)) }
         macRe.find(v)?.let { m ->
             val mac = m.value.lowercase().replace('-', ':')
             if (mac != "00:00:00:00:00:00" && mac != "02:00:00:00:00:00" && mac != "ff:ff:ff:ff:ff:ff")
-                out.add(Finding(PiiCategory.DISPOSITIVO, key, m.value, loc, "Dirección MAC", 72))
+                out.add(Finding(PiiCategory.DISPOSITIVO, key, m.value, loc, "MAC address", 72))
         }
-        if (e164Re.matches(v.replace(" ", ""))) out.add(Finding(PiiCategory.CONTACTO, key, v, loc, "Número de teléfono", 72))
+        if (e164Re.matches(v.replace(" ", ""))) out.add(Finding(PiiCategory.CONTACTO, key, v, loc, "Phone number", 72))
         coordPairRe.find(v)?.let { m ->
             val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
-            if (a in -90.0..90.0 && b in -180.0..180.0 && a != 0.0) out.add(Finding(PiiCategory.UBICACION, key, m.value, loc, "Par de coordenadas GPS", 75))
+            if (a in -90.0..90.0 && b in -180.0..180.0 && a != 0.0) out.add(Finding(PiiCategory.UBICACION, key, m.value, loc, "GPS coordinates", 75))
         }
     }
 
     private fun scanFreeText(text: String, loc: FieldLocation, key: String, out: Collector) {
         if (text.isEmpty()) return
         val t = if (text.length > 200_000) text.substring(0, 200_000) else text
-        emailRe.findAll(t).take(20).forEach { out.add(Finding(PiiCategory.CONTACTO, key, it.value, loc, "Dirección de email", 85)) }
-        jwtRe.findAll(t).take(5).forEach { out.add(Finding(PiiCategory.CREDENCIAL, key, it.value, loc, "Token JWT", 80)) }
+        emailRe.findAll(t).take(20).forEach { out.add(Finding(PiiCategory.CONTACTO, key, it.value, loc, "Email address", 85)) }
+        jwtRe.findAll(t).take(5).forEach { out.add(Finding(PiiCategory.CREDENCIAL, key, it.value, loc, "JWT token", 80)) }
         coordPairRe.findAll(t).take(5).forEach { m ->
             val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
-            if (a in -90.0..90.0 && b in -180.0..180.0 && a != 0.0) out.add(Finding(PiiCategory.UBICACION, key, m.value, loc, "Par de coordenadas GPS", 70))
+            if (a in -90.0..90.0 && b in -180.0..180.0 && a != 0.0) out.add(Finding(PiiCategory.UBICACION, key, m.value, loc, "GPS coordinates", 70))
         }
         // pares "clave=valor" o "clave: valor" sueltos en texto plano
         Regex("""(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]{1,40})\s*[=:]\s*"?([^\s"&,;}{]{1,128})""").findAll(t).take(200).forEach {
@@ -295,7 +295,7 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
         if (isTrivial(v, rule.kind)) return
         val (pl, _) = plausibility(rule.kind, v)
         if (pl == false) return
-        out.add(Finding(rule.category, k, v, loc, "Campo «$k» (${rule.label})", if (pl == true) 80 else 60))
+        out.add(Finding(rule.category, k, v, loc, "Field \"$k\" (${rule.label})", if (pl == true) 80 else 60))
     }
 
     private fun authHeader(name: String, value: String, out: Collector) {
@@ -304,10 +304,10 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
             v.startsWith("Basic ", true) -> {
                 val dec = runCatching { String(Base64.getDecoder().decode(v.substring(6).trim()), Charsets.UTF_8) }.getOrNull()
                 val user = dec?.substringBefore(':')
-                out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Usuario y contraseña (Basic)${if (user != null) ": $user" else ""}", 96))
+                out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Username and password (Basic)${if (user != null) ": $user" else ""}", 96))
             }
-            v.startsWith("Bearer ", true) -> out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Token de acceso (Bearer)", 86))
-            v.isNotEmpty() -> out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Cabecera de autenticación", 80))
+            v.startsWith("Bearer ", true) -> out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Access token (Bearer)", 86))
+            v.isNotEmpty() -> out.add(Finding(PiiCategory.CREDENCIAL, name, v, FieldLocation.HEADER, "Authentication header", 80))
         }
     }
 
@@ -326,14 +326,14 @@ class PiiDetector(@Volatile var canaries: List<UserCanary> = emptyList()) {
             val v = c.value.trim()
             val lv = v.lowercase()
             val hits = ArrayList<String>()
-            if (lower.contains(lv)) hits += "en texto"
-            else if (lower.contains(enc(v).lowercase())) hits += "codificado en URL"
+            if (lower.contains(lv)) hits += "as plain text"
+            else if (lower.contains(enc(v).lowercase())) hits += "URL-encoded"
             val b64 = Base64.getEncoder().encodeToString(v.toByteArray()).trimEnd('=')
-            if (b64.length >= 6 && raw.contains(b64)) hits += "en base64"
-            for ((alg, label) in listOf("MD5" to "hash MD5", "SHA-1" to "hash SHA-1", "SHA-256" to "hash SHA-256")) {
+            if (b64.length >= 6 && raw.contains(b64)) hits += "in base64"
+            for ((alg, label) in listOf("MD5" to "as an MD5 hash", "SHA-1" to "as a SHA-1 hash", "SHA-256" to "as a SHA-256 hash")) {
                 if (lower.contains(hex(alg, lv)) || lower.contains(hex(alg, v))) hits += label
             }
-            if (hits.isNotEmpty()) out.add(Finding(PiiCategory.PROPIO, c.label, v, FieldLocation.BODY, "Tu ${c.label} aparece ${hits.joinToString(", ")}", 97))
+            if (hits.isNotEmpty()) out.add(Finding(PiiCategory.PROPIO, c.label, v, FieldLocation.BODY, "Your ${c.label} appears ${hits.joinToString(", ")}", 97))
         }
     }
 

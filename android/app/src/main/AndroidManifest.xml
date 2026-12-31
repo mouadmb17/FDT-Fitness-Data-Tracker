@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Para listar todas tus apps instaladas y detectar las de fitness (app de uso personal, no para Play Store). -->
+    <!-- Lists installed apps to find the health and fitness ones (personal-use app, not for the Play Store). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
@@ -16,7 +16,7 @@
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
-        android:label="FDT Fitness Data Tracker"
+        android:label="FDT"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -41,7 +41,7 @@
             </intent-filter>
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Inspección local del tráfico de red de las apps del propio usuario (VPN local, sin servidor remoto)" />
+                android:value="Local inspection of the user's own app network traffic (local VPN, no remote server)" />
         </service>
     </application>
 </manifest>

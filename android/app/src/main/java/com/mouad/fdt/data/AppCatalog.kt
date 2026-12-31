@@ -10,25 +10,28 @@ import com.mouad.fdt.core.model.AppIdentity
 import org.json.JSONArray
 import java.util.concurrent.ConcurrentHashMap
 
-/** Una app con antecedentes públicos de enviar datos sin protección (para avisarte en su ficha). */
+/** An app with a public record of sending data without protection (shown on its page). */
 data class KnownIssue(
     val title: String,
     val detail: String,
     val source: String,
     val kind: String = "HTTP_EN_CLARO",
     val year: Int = 0,
-    val status: String = "Desconocido",
+    val status: String = "Unknown",
     val url: String = "",
 ) {
     val kindLabel: String get() = when (kind) {
-        "TLS_DEBIL" -> "Validación TLS débil"
-        "TERCEROS_HTTP" -> "Datos a terceros por HTTP"
-        "OBSERVACION" -> "Por verificar"
-        else -> "HTTP sin cifrar"
+        "TLS_DEBIL" -> "Weak TLS validation"
+        "TERCEROS_HTTP" -> "Data to third parties over HTTP"
+        "OBSERVACION" -> "To verify"
+        "CIFRADO_DEBIL" -> "Hard-coded encryption key"
+        "CREDENCIALES" -> "Credentials inside the app"
+        else -> "Unencrypted HTTP"
     }
+    val isFixed: Boolean get() = status.startsWith("Fixed")
 }
 
-/** Entrada del catálogo: se reconoce por paquete exacto o por el nombre visible de la app. */
+/** Catalog entry: matched by exact package name or by the app's visible name. */
 data class CatalogEntry(val packages: Set<String>, val labelHints: List<String>, val issue: KnownIssue)
 
 data class InstalledApp(
@@ -43,36 +46,36 @@ data class InstalledApp(
 )
 
 object AppCatalog {
-    /** Tu caso: no hay nada publicado sobre PICOOC, así que se marca como "por verificar". */
+    /** Own observations made with FDT (nothing published about them). */
     private val ownEntries = listOf(
         CatalogEntry(
             setOf("com.picooc.international", "com.picooc"), listOf("picooc"),
             KnownIssue(
-                "PICOOC (báscula inteligente)",
-                "Visto con FDT en la 4.3.0: su analítica (Sensors Data) va por HTTP a sensor.picooc-int.com:8106 con el ID de cuenta, " +
-                    "el Android ID, cada pantalla y función usada, IP y país; el servidor no responde y cada reintento reenvía todo el historial. " +
-                    "También resuelve sus dominios por HTTPDNS en claro (47.246.146.77/v2/d). El login y el perfil van por HTTPS.",
-                "Observación propia con FDT (sin CVE ni informe público)", kind = "OBSERVACION", year = 2026, status = "Visto en 4.3.0",
+                "PICOOC (smart scale)",
+                "Seen with FDT in 4.3.0: its analytics (Sensors Data) go over HTTP to sensor.picooc-int.com:8106 with the account ID, " +
+                    "the Android ID, every screen and feature used, IP address and country. The server does not answer and every retry resends the whole history. " +
+                    "It also resolves its domains with unencrypted HTTPDNS (47.246.146.77/v2/d). Login and profile use HTTPS.",
+                "Own observation with FDT (no CVE or public report)", kind = "OBSERVACION", year = 2026, status = "Seen in 4.3.0",
             ),
         ),
         CatalogEntry(
             setOf("com.qingniu.feelfit"), listOf("feelfit"),
             KnownIssue(
-                "Feelfit (báscula, Qingniu)",
-                "Visto con FDT en la 4.25.1, sin cuenta: comprueba actualizaciones de su propio código (hot reloading) y de versión por HTTP en " +
-                    "gw.runcobo.com/api/servlets/upgrade, con una cabecera Authorization firmada. Si la descarga del parche también fuera por HTTP, " +
-                    "alguien en tu red podría inyectar código. El perfil de invitado no salió en claro.",
-                "Observación propia con FDT", kind = "OBSERVACION", year = 2026, status = "Visto en 4.25.1",
+                "Feelfit (scale, Qingniu)",
+                "Seen with FDT in 4.25.1, without an account: it checks for updates to its own code (hot reloading) and for new versions over HTTP at " +
+                    "gw.runcobo.com/api/servlets/upgrade, with a signed Authorization header. If the patch were also downloaded over HTTP, " +
+                    "someone on your network could inject code. The guest profile was not sent unencrypted.",
+                "Own observation with FDT", kind = "OBSERVACION", year = 2026, status = "Seen in 4.25.1",
             ),
         ),
         CatalogEntry(
             setOf("com.veepoo.hband"), listOf("h band"),
             KnownIssue(
-                "H Band (relojes Veepoo)",
-                "Visto con FDT sin cuenta: el SDK chino MobTech manda peticiones por HTTP a upc.zztfly.com, devc.zztfly.com y " +
-                    "api-p1.mobsurl.com. El contenido va cifrado por el propio SDK (no se lee), pero quien esté en tu red ve que usas la app, " +
-                    "su versión y la de Android. Pide además el color de piel para calibrar el sensor.",
-                "Observación propia con FDT", kind = "OBSERVACION", year = 2026, status = "Visto en 11.0.50",
+                "H Band (Veepoo watches)",
+                "Seen with FDT without an account: the Chinese MobTech SDK sends HTTP requests to upc.zztfly.com, devc.zztfly.com and " +
+                    "api-p1.mobsurl.com. The content is encrypted by the SDK itself (not readable), but anyone on your network can see that you use the app, " +
+                    "its version and your Android version. It also asks for your skin tone to calibrate the sensor.",
+                "Own observation with FDT", kind = "OBSERVACION", year = 2026, status = "Seen in 11.0.50",
             ),
         ),
     )
@@ -96,7 +99,7 @@ object AppCatalog {
                     issue = KnownIssue(
                         title = o.optString("title"), detail = o.optString("detail"), source = o.optString("source"),
                         kind = o.optString("kind", "HTTP_EN_CLARO"), year = o.optInt("year"),
-                        status = o.optString("status", "Desconocido"), url = o.optString("url"),
+                        status = o.optString("status", "Unknown"), url = o.optString("url"),
                     ),
                 )
             }
@@ -151,17 +154,17 @@ object AppCatalog {
             val isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 && (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
             val reasons = ArrayList<String>()
             val perms = pi.requestedPermissions.orEmpty()
-            fitnessPermissions.forEach { fp -> perms.firstOrNull { it.startsWith(fp) }?.let { reasons += "Pide permiso ${it.substringAfterLast('.')}" } }
+            fitnessPermissions.forEach { fp -> perms.firstOrNull { it.startsWith(fp) }?.let { reasons += "Requests permission ${it.substringAfterLast('.')}" } }
             val hay = (pi.packageName + " " + label).lowercase()
             val strong = strongKeywords.firstOrNull { hay.contains(it) }
             val weak = weakKeywords.firstOrNull { hay.contains(it) }
-            (strong ?: weak)?.let { reasons += "Nombre/paquete contiene «${it.trim('.')}»" }
+            (strong ?: weak)?.let { reasons += "Name or package contains \"${it.trim('.')}\"" }
             val known = issueFor(pi.packageName, label)
-            if (known != null) reasons.add(0, "Con antecedentes: ${known.title}")
+            if (known != null) reasons.add(0, "Known issue: ${known.title}")
             // Las apps del sistema sin interfaz no interesan salvo que sean claramente de salud.
             val launchable = pm.getLaunchIntentForPackage(pi.packageName) != null
             if (isSystem && !launchable && reasons.isEmpty()) return@mapNotNull null
-            val hasPerm = reasons.any { it.startsWith("Pide permiso") }
+            val hasPerm = reasons.any { it.startsWith("Requests permission") }
             // Apps preinstaladas (aunque estén actualizadas: Google, Play Services, Bienestar digital...)
             // piden permisos de actividad sin ser apps de salud: solo cuentan si su nombre lo indica.
             val preinstalled = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0
@@ -179,8 +182,8 @@ object AppCatalog {
         byUid[uid]?.let { return it }
         val pm = context.packageManager
         val id = when (uid) {
-            Process.ROOT_UID -> AppIdentity(uid, "root", "Sistema (root)")
-            Process.SYSTEM_UID -> AppIdentity(uid, "android", "Sistema Android")
+            Process.ROOT_UID -> AppIdentity(uid, "root", "System (root)")
+            Process.SYSTEM_UID -> AppIdentity(uid, "android", "Android system")
             else -> {
                 val pkgs = pm.getPackagesForUid(uid).orEmpty()
                 val pkg = pkgs.firstOrNull()

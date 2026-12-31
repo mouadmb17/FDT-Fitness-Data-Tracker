@@ -6,14 +6,14 @@ import com.mouad.fdt.core.model.Transport
 import java.util.concurrent.ConcurrentHashMap
 
 enum class AppRule(val label: String, val description: String) {
-    PERMITIR("Permitir y vigilar", "Todo pasa; solo se analiza."),
-    BLOQUEAR_DATOS_EN_CLARO("Bloquear datos personales sin cifrar", "Corta las peticiones HTTP que llevan datos personales."),
-    BLOQUEAR_DATOS("Bloquear datos personales", "Corta cualquier petición con datos personales que podamos leer (HTTP o HTTPS descifrado)."),
-    BLOQUEAR_HTTP("Bloquear todo HTTP sin cifrar", "Solo deja salir tráfico cifrado."),
-    BLOQUEAR_TODO("Bloquear toda la red", "La app no puede conectarse a nada."),
+    PERMITIR("Allow and watch", "Everything goes through; FDT only analyzes it."),
+    BLOQUEAR_DATOS_EN_CLARO("Block unencrypted personal data", "Stops HTTP requests that carry personal data."),
+    BLOQUEAR_DATOS("Block personal data", "Stops any readable request with personal data (HTTP or decrypted HTTPS)."),
+    BLOQUEAR_HTTP("Block all unencrypted HTTP", "Only encrypted traffic gets out."),
+    BLOQUEAR_TODO("Block all network access", "The app cannot connect to anything."),
 }
 
-/** Umbral de confianza a partir del cual un hallazgo cuenta para bloquear. */
+/** Confidence from which a finding counts for blocking. */
 const val BLOCK_CONFIDENCE = 60
 
 class Policy {
@@ -30,8 +30,8 @@ class Policy {
 
     /** Decisión al abrir una conexión (antes de enviar nada). null = permitir. */
     fun checkConnection(app: AppIdentity, host: String?): String? {
-        if (ruleFor(app) == AppRule.BLOQUEAR_TODO) return "Regla de la app: bloquear toda la red"
-        if (host != null && matches(host, blockedHosts)) return "Dominio bloqueado ($host)"
+        if (ruleFor(app) == AppRule.BLOQUEAR_TODO) return "App rule: block all network access"
+        if (host != null && matches(host, blockedHosts)) return "Blocked domain ($host)"
         return null
     }
 
@@ -40,11 +40,11 @@ class Policy {
         val strong = findings.filter { it.confidence >= BLOCK_CONFIDENCE }
         val cleartext = transport == Transport.HTTP
         return when (ruleFor(app)) {
-            AppRule.BLOQUEAR_TODO -> "Regla de la app: bloquear toda la red"
-            AppRule.BLOQUEAR_HTTP -> if (cleartext) "Regla de la app: HTTP sin cifrar bloqueado" else null
-            AppRule.BLOQUEAR_DATOS -> if (strong.isNotEmpty()) "Datos personales detectados: ${summary(strong)}" else null
-            AppRule.BLOQUEAR_DATOS_EN_CLARO -> if (cleartext && strong.isNotEmpty()) "Datos personales sin cifrar: ${summary(strong)}" else null
-            AppRule.PERMITIR -> if (globalBlockCleartextPii && cleartext && strong.isNotEmpty()) "Bloqueo global de datos personales sin cifrar: ${summary(strong)}" else null
+            AppRule.BLOQUEAR_TODO -> "App rule: block all network access"
+            AppRule.BLOQUEAR_HTTP -> if (cleartext) "App rule: unencrypted HTTP blocked" else null
+            AppRule.BLOQUEAR_DATOS -> if (strong.isNotEmpty()) "Personal data detected: ${summary(strong)}" else null
+            AppRule.BLOQUEAR_DATOS_EN_CLARO -> if (cleartext && strong.isNotEmpty()) "Unencrypted personal data: ${summary(strong)}" else null
+            AppRule.PERMITIR -> if (globalBlockCleartextPii && cleartext && strong.isNotEmpty()) "Global block of unencrypted personal data: ${summary(strong)}" else null
         }
     }
 

@@ -37,7 +37,7 @@ class FdtApp : Application() {
         Fdt.settings = Settings(this).also { it.applyTo(Fdt.policy, Fdt.detector) }
         AppCatalog.loadCatalog(this)
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(Fdt.CHANNEL_SERVICE, "Captura activa", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel(Fdt.CHANNEL_FINDINGS, "Datos personales detectados", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(Fdt.CHANNEL_SERVICE, "Active capture", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(Fdt.CHANNEL_FINDINGS, "Personal data detected", NotificationManager.IMPORTANCE_HIGH))
     }
 }

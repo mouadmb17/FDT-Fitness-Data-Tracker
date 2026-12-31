@@ -78,7 +78,7 @@ class ProxyEngine(
             client.soTimeout = 2500
             try {
                 val r = cin.read(buf)
-                if (r < 0) { rec.note = "La app cerró sin enviar datos"; return }
+                if (r < 0) { rec.note = "The app closed without sending data"; return }
                 n = r
                 if (TlsHello.looksLikeTls(buf, n)) {
                     // Completar el primer registro TLS para tener el ClientHello entero.
@@ -145,8 +145,8 @@ class ProxyEngine(
         val sni = info?.sni
         if (ca == null || sni == null || !policy.shouldTryMitm(sni) || !alpnOk || rejectedUntil > System.currentTimeMillis()) {
             rec.transport = Transport.HTTPS_METADATOS
-            if (rejectedUntil > System.currentTimeMillis()) rec.note = "Sin descifrar: esta app rechazó antes nuestro certificado para $host"
-            else if (!alpnOk) rec.note = "Sin descifrar: la app solo ofrece ${info?.alpn}"
+            if (rejectedUntil > System.currentTimeMillis()) rec.note = "Not decrypted: this app already rejected FDT's certificate for $host"
+            else if (!alpnOk) rec.note = "Not decrypted: the app only offers ${info?.alpn}"
             val s = connect(dstIp, dstPort)
             closers += { s.close() }
             rec.bytesUp.addAndGet(-hello.size.toLong())
@@ -166,8 +166,8 @@ class ProxyEngine(
         } catch (e: Exception) {
             mitmRejected[key] = System.currentTimeMillis() + 30 * 60_000L
             rec.transport = Transport.HTTPS_NO_DESCIFRABLE
-            rec.note = "La app rechazó nuestro certificado (${e.message ?: e.javaClass.simpleName}). " +
-                "No confía en la CA del sistema o usa certificate pinning. Las próximas conexiones a $host pasarán sin descifrar durante 30 min."
+            rec.note = "The app rejected FDT's certificate (${e.message ?: e.javaClass.simpleName}). " +
+                "It checks certificates properly or uses certificate pinning. Connections to $host pass through without decryption for 30 min."
             return
         }
         // --- Y de cliente para el servidor real, validando su certificado de verdad.
@@ -184,7 +184,7 @@ class ProxyEngine(
             up.startHandshake()
         } catch (e: Exception) {
             rec.transport = Transport.HTTPS_DESCIFRADO
-            rec.note = "El servidor real $sni presentó un certificado no válido; conexión cortada (${e.message})"
+            rec.note = "The real server $sni presented an invalid certificate; connection closed (${e.message})"
             return
         }
         rec.transport = Transport.HTTPS_DESCIFRADO
@@ -210,7 +210,7 @@ class ProxyEngine(
                     Http.readRequest(reader) { clientOut.write("HTTP/1.1 100 Continue\r\n\r\n".toByteArray()); clientOut.flush() }
                 } catch (e: HttpParseException) {
                     // Ya no es HTTP (o es HTTP malformado): reenviamos tal cual lo que quede.
-                    rec.note = "Flujo no HTTP tras ${pending.size} petición(es): ${e.message}"
+                    rec.note = "Non-HTTP data after ${pending.size} request(s): ${e.message}"
                     val u = up ?: open().also { up = it; respThread = rawThread(rec, it.input, clientOut, shutdownClient) }
                     u.output.write(e.consumed); u.output.write(reader.drainBuffered()); u.output.flush()
                     copy(reader, u.output)
@@ -232,7 +232,7 @@ class ProxyEngine(
                     // Bloqueado ANTES de que salga nada hacia el servidor.
                     ex.blockedReason = block
                     ex.status = 403
-                    ex.statusText = "Bloqueado por FDT"
+                    ex.statusText = "Blocked by FDT"
                     ex.finishedAt = System.currentTimeMillis()
                     clientOut.write(Http.blockedResponse(block)); clientOut.flush()
                     store.touch()
@@ -250,7 +250,7 @@ class ProxyEngine(
                 }
             }
         } catch (e: IOException) {
-            if (rec.note == null) rec.note = "Conexión interrumpida: ${e.message}"
+            if (rec.note == null) rec.note = "Connection interrupted: ${e.message}"
         } finally {
             up?.let { runCatching { it.shutdownOutput() } }
             respThread?.join(if (pending.isEmpty()) 1_000 else 60_000)
@@ -337,7 +337,7 @@ class ProxyEngine(
         val s = Socket()
         // bind() antes de protect(): en Android el descriptor del socket no existe hasta bind/connect.
         s.bind(null)
-        if (!protector.protect(s)) { s.close(); throw IOException("VpnService.protect() falló") }
+        if (!protector.protect(s)) { s.close(); throw IOException("VpnService.protect() failed") }
         s.tcpNoDelay = true
         s.connect(dialer(ip, port), 15_000)
         return s

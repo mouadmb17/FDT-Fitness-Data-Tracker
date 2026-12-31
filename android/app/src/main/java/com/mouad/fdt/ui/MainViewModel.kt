@@ -39,10 +39,19 @@ data class CaptureSnapshot(
 )
 
 enum class CaStatus(val label: String) {
-    NO_CREADA("aún no generado"),
-    NO_INSTALADA("no instalado en el móvil"),
-    SOLO_USUARIO("instalado solo como certificado de usuario, y las apps lo ignoran"),
-    SISTEMA("instalado en el almacén del sistema"),
+    NO_CREADA("Not generated yet"),
+    NO_INSTALADA("Not installed on this phone"),
+    SOLO_USUARIO("Installed as a user certificate only (apps ignore it)"),
+    SISTEMA("Installed in the system store"),
+    DESCONOCIDO("Could not be checked"),
+}
+
+/** For the broken-TLS check: an app is only flagged when FDT knows for sure where its certificate is. */
+fun CaStatus.toTrust(): com.mouad.fdt.core.report.CaTrust = when (this) {
+    CaStatus.NO_CREADA, CaStatus.NO_INSTALADA -> com.mouad.fdt.core.report.CaTrust.NO_INSTALADA
+    CaStatus.SOLO_USUARIO -> com.mouad.fdt.core.report.CaTrust.USUARIO
+    CaStatus.SISTEMA -> com.mouad.fdt.core.report.CaTrust.SISTEMA
+    CaStatus.DESCONOCIDO -> com.mouad.fdt.core.report.CaTrust.DESCONOCIDO
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -52,7 +61,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val installed: StateFlow<List<InstalledApp>> = _installed
     private val _loadingApps = MutableStateFlow(true)
     val loadingApps: StateFlow<Boolean> = _loadingApps
-    /** Sube cada vez que cambian los ajustes, para refrescar la UI. */
+    /** Bumped on every settings change so the UI refreshes. */
     private val _settingsVersion = MutableStateFlow(0)
     val settingsVersion: StateFlow<Int> = _settingsVersion
     private val _caStatus = MutableStateFlow(CaStatus.NO_CREADA)
@@ -88,7 +97,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         reloadApps()
         refreshCaStatus()
-        // Recargar la lista cuando se instala, actualiza o desinstala una app con FDT abierto.
+        // Reload the list when an app is installed, updated or removed while FDT is open.
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
@@ -122,14 +131,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val selfTest: StateFlow<String?> = _selfTest
 
     /**
-     * Autoprueba de extremo a extremo: esta app envía datos de salud FALSOS por HTTP sin cifrar
-     * (httpbin.org, que los devuelve tal cual) y hace una petición HTTPS. Si la captura funciona,
-     * aparecen en Tráfico y Hallazgos como si fueran de una app de fitness.
+     * End-to-end self-test: this app sends FAKE health data over unencrypted HTTP (httpbin.org, which
+     * echoes it back) and makes one HTTPS request. If capture works, both show up in Activity and Alerts.
      */
     fun runSelfTest() = viewModelScope.launch(Dispatchers.IO) {
-        if (!com.mouad.fdt.vpn.FdtVpnService.running.value) { _selfTest.value = "Inicia la captura antes de la autoprueba."; return@launch }
-        _selfTest.value = "Enviando…"
-        val body = """{"user":{"nickName":"Prueba FDT","email":"prueba@fdt.test","birthday":"1999-05-02","sex":1},""" +
+        if (!com.mouad.fdt.vpn.FdtVpnService.running.value) { _selfTest.value = "Start monitoring before running the self-test."; return@launch }
+        _selfTest.value = "Sending…"
+        val body = """{"user":{"nickName":"FDT Test","email":"test@fdt.test","birthday":"1999-05-02","sex":1},""" +
             """"measure":{"weight":72.5,"bmi":23.1,"bodyFatRate":18.2,"heartRate":64},"loc":{"lat":41.3874,"lng":2.1686}}"""
         fun call(url: String, post: String?): String = try {
             val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
@@ -146,7 +154,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) { e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "") }
         val http = call("http://httpbin.org/post", body)
         val https = call("https://httpbin.org/get", null)
-        _selfTest.value = "HTTP sin cifrar: $http. HTTPS: $https. Mira Tráfico y Hallazgos: deberían salir peso, IMC, email y ubicación de esta app."
+        _selfTest.value = "Unencrypted HTTP: $http. HTTPS: $https. Weight, BMI, email and location from FDT should now appear in Activity and Alerts."
     }
     fun consumeMessage() { _message.value = null }
 
@@ -163,32 +171,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             status
-        }.getOrDefault(CaStatus.NO_INSTALADA)
+        }.getOrDefault(CaStatus.DESCONOCIDO)
     }
 
-    /** Guarda la CA en Descargas como fdt-ca.crt (para instalarla y luego pasarla al sistema). */
+    /** Saves the CA to Downloads as fdt-ca.crt (to install it and then move it to the system store). */
     fun exportCa() = viewModelScope.launch(Dispatchers.IO) {
         val pem = Fdt.ca().caPem
         val uri = saveToDownloads("fdt-ca.crt", "application/x-x509-ca-cert", pem.toByteArray())
-        _message.value = if (uri != null) "Guardado en Descargas/fdt-ca.crt" else "No se pudo guardar el certificado"
+        _message.value = if (uri != null) "Saved to Downloads/fdt-ca.crt" else "Could not save the certificate"
         refreshCaStatus()
     }
 
     fun caPem(): String = Fdt.ca().caPem
     fun caFingerprint(): String = Fdt.ca().fingerprintSha256
 
-    /** Exporta las peticiones como HAR a Descargas y devuelve un Intent para compartirlo. */
+    /** Exports the requests as HAR to Downloads and returns an Intent to share it. */
     fun exportHar(includeValues: Boolean, onShare: (Intent) -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         val ex = Fdt.store.exchangesSnapshot()
         val conns = Fdt.store.connectionsSnapshot()
-        if (ex.isEmpty() && conns.isEmpty()) { _message.value = "No hay nada capturado todavía"; return@launch }
+        if (ex.isEmpty() && conns.isEmpty()) { _message.value = "Nothing captured yet"; return@launch }
         val name = "fdt-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".har"
         val uri = saveToDownloads(name, "application/json", HarExport.toHar(ex, includeValues, conns).toByteArray())
-        if (uri == null) { _message.value = "No se pudo guardar el HAR"; return@launch }
-        _message.value = "Guardado en Descargas/$name (${ex.size} peticiones, ${conns.size} conexiones)"
+        if (uri == null) { _message.value = "Could not save the HAR file"; return@launch }
+        _message.value = "Saved to Downloads/$name (${ex.size} requests, ${conns.size} connections)"
         val share = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        withContext(Dispatchers.Main) { onShare(Intent.createChooser(share, "Compartir captura HAR")) }
+        withContext(Dispatchers.Main) { onShare(Intent.createChooser(share, "Share HAR capture")) }
     }
 
     private fun saveToDownloads(name: String, mime: String, bytes: ByteArray): Uri? = runCatching {
